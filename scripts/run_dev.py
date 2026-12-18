@@ -93,7 +93,7 @@ def sample(pipe,scene,key,mode,common):
     generate(pipe,scene,key,mode,common,path,(image,c,r),mask,mask_file,cb)
 
 
-def generate(pipe,scene,key,mode,common,path,prepared,mask,mask_file,cb):
+def generate(pipe,scene,key,mode,common,path,prepared,mask,mask_file,cb,state_check=check_state):
     """Run a single matched sample; keep pixel compositing independent of the inpaint mask."""
     image,c,r=prepared
     if not np.array_equal(np.asarray(mask),np.asarray(Image.open(mask_file))):
@@ -113,7 +113,7 @@ def generate(pipe,scene,key,mode,common,path,prepared,mask,mask_file,cb):
         peak=torch.cuda.max_memory_allocated()/2**20
         state={k:v.detach().cpu().contiguous() for k,v in pipe.start.items()}
         if mode!="standard":
-            check_state(folder(scene,key,"standard"),state)
+            state_check(folder(scene,key,"standard"),state)
         save_file(state,path/"initial.safetensors")
         if cb:
             cb.validate()

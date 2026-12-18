@@ -1,0 +1,20 @@
+{
+  "run": "negative-space-v1",
+  "structure_sha256": "c43ed3b5623f5f21de99179ddfe623a880b1af15302015bf538f67f92c173434",
+  "ids": [
+    "072",
+    "039",
+    "043",
+    "040"
+  ],
+  "close_radius": 24,
+  "min_gap": 32,
+  "outer_radius": 32,
+  "contact_height": 0.06,
+  "gap_start": 0.75,
+  "gap_end": 0.15,
+  "outer_start": 0.45,
+  "crop_margin": 64,
+  "segment_threshold": 0.5,
+  "segment_sha256": "8cafcf770b06757c4eaced21b1a88e57fd2b66de01b8045f35f01535ba742e0f"
+}
