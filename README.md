@@ -56,3 +56,5 @@ FLUX 试跑时将两条命令中的 sdxl 改为 fill。两条管线共用开发�
 [首轮比选记录](docs/runs/paired.md) · [FLUX 逐件数据](docs/runs/fill.csv)
 
 [SDXL structure ablation: four matched items, six paths](docs/runs/structure.md)
+
+[SDXL negative-space and background guidance study](docs/runs/negative-space.md)

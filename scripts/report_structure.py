@@ -80,8 +80,8 @@ def diagnose(key):
     return records,geo,frames,c.box
 
 
-def sheet(data, name, tags, detail=False, raw=False):
-    names={"B":"B  Standard", "F":"F  Open", "D":"D  Open + late",
+def sheet(data, name, tags, detail=False, raw=False, *, dest=REPORT, names=None):
+    names=names or {"B":"B  Standard", "F":"F  Open", "D":"D  Open + late",
            "G":"G  Guard", "H":"H  Guard + late", "I":"I  H + max pool"}
     side=284 if detail else 312
     size=side+10
@@ -89,7 +89,7 @@ def sheet(data, name, tags, detail=False, raw=False):
     font=ImageFont.truetype("DejaVuSans-Bold.ttf",18)
     draw=ImageDraw.Draw(img)
     for j,label in enumerate(["Input"]+[names[t] for t in tags]):
-        draw.text((62+size*j,18),label,font=font,fill="#126452" if label[0] in "GHI" and j else "#17364e")
+        draw.text((62+size*j,18),label,font=font,fill="#126452" if label[0] in "GHIJKL" and j else "#17364e")
     for i,(key,(frames,box)) in enumerate(data.items()):
         y=54+size*i
         draw.text((8,y+side//2),key,font=font,fill="#17364e")
@@ -101,10 +101,10 @@ def sheet(data, name, tags, detail=False, raw=False):
             else:
                 tile=ImageOps.contain(frame.crop(box),(side,side),Image.Resampling.LANCZOS)
             img.paste(tile,(62+j*size+(side-tile.width)//2,y+(side-tile.height)//2))
-    img.save(REPORT/name,quality=95,subsampling=0)
+    img.save(dest/name,quality=95,subsampling=0)
 
 
-def gallery(data, rows):
+def gallery(data, rows, *, tags=TAGS, dest=REPORT, template_file="structure.html"):
     def png(frame):
         b=io.BytesIO()
         frame.save(b,format="PNG")
@@ -115,13 +115,13 @@ def gallery(data, rows):
         x,y=CROPS[key]
         l,t,r,b=box
         images={"P":png(frames["source"].crop(box))}
-        for tag in TAGS:
+        for tag in tags:
             for letter,suffix in (("A","_raw"),("B","")):
                 images[tag+letter]=png(frames[tag+suffix].crop(box))
         scores={row["tag"]:[row["raw_band"],row["post_band"]] for row in rows if row["id"]==key}
         result[key]=dict(box=[r-l,b-t,x-l,y-t],images=images,stats=scores)
-    template=Path(__file__).with_name("structure.html").read_text(encoding="utf-8")
-    (REPORT/"compare.html").write_text(template.replace("__DATA__",json.dumps(result)),encoding="utf-8")
+    template=Path(__file__).with_name(template_file).read_text(encoding="utf-8")
+    (dest/"compare.html").write_text(template.replace("__DATA__",json.dumps(result)),encoding="utf-8")
 
 
 def main():
