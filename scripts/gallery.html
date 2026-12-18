@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProductGuard · Finegrain 商品筛选</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.6 "Microsoft YaHei",sans-serif;color:#172d3f;background:#edf2f6;margin:0}
+header,main,nav{max-width:1480px;margin:auto;padding:18px 3%}header{padding-bottom:0}h1{margin:0;font-size:26px}
+p{margin:6px 0;color:#52697a}nav{position:sticky;top:0;z-index:1;background:#edf2f6f5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input,button{font:inherit;color:inherit;border:1px solid #c4d3dc;background:white;padding:7px 12px;border-radius:7px}
+input{width:164px}button{cursor:pointer}button.active{background:#006956;color:white}main{padding-top:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+article{padding:12px;background:white;border-radius:12px}img{width:100%;height:270px;object-fit:contain;background:#f4f6f9;cursor:zoom-in}
+small{display:block;color:#476470}strong{font-size:17px}em{color:#006956;font-style:normal;font-weight:bold;float:right}
+dialog{border:none;border-radius:12px;width:min(96vw,1450px)}dialog::backdrop{background:#142838bc}dialog img{width:33.33%;height:60vh;cursor:default}
+@media(max-width:740px){dialog img{width:100%;height:25vh}nav{gap:4px;padding:10px}button,input,select{font-size:13px;padding:6px}}
+</style>
+<header><h1>ProductGuard · 商品与掩码</h1>
+<p>Finegrain Lite　17c618f8　/　103 张原图，120 份掩码　/　编号为 test 行号，从 0 开始</p>
+<p>青色为保留商品，红线为轮廓。点击图片对照原图、二值掩码和叠图。核心占比按长边 1024、内缩 16 像素估算，未做细部保护。</p></header>
+<nav><select id="group" aria-label="样本分组"><option value="keep">已选商品</option><option value="dev">开发集</option><option value="holdout">留出集</option><option value="trial">首批试跑</option><option value="auto_mask">自动分割预选</option><option value="thin">细部件</option><option value="skip">未选</option><option value="all">全部记录</option></select>
+<input id="q" placeholder="编号、品名或理由" aria-label="搜索">
+<button data-key="original">原图</button><button data-key="mask_view">掩码</button><button class="active" data-key="overlay">叠图</button>
+<span id="count"></span></nav><main></main>
+<dialog><button style="float:right" onclick="this.parentNode.close()">关闭</button><h3></h3><section></section><p></p></dialog>
+<script>
+const items=__ITEMS__;
+const $=s=>document.querySelector(s), labels={dev:"开发",holdout:"留出",skip:"未选"};
+let view="overlay";
+function title(x){return x.row_idx.padStart(3,"0")+"　"+x.name}
+function picture(x,key){const img=new Image();img.alt=title(x)+" "+key;img.src=x[key];return img}
+function compare(x){
+  $("dialog h3").textContent=title(x)+"　原图 / 掩码 / 叠图";
+  $("section").replaceChildren(...["original","mask_view","overlay"].map(k=>picture(x,k)));
+  $("dialog p").textContent=x.reason+"　"+x.image+"　"+x.mask;$("dialog").showModal()
+}
+function render(){
+ const g=$("#group").value,q=$("#q").value.trim();
+ const rows=items.filter(x=>(g==="all" || (g==="keep" && x.decision!=="skip") || x.decision===g || x[g]==="1") && (title(x)+x.reason).includes(q));
+ $("#count").textContent=rows.length+" 条";$("main").replaceChildren();
+ for(const x of rows){
+   const a=document.createElement("article"),im=picture(x,view);
+   im.loading="lazy";im.onclick=()=>compare(x);im.tabIndex=0;im.onkeydown=e=>{if(e.key==="Enter")compare(x)};
+   a.append(im);
+   const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;a.append(n)};
+   add("em",labels[x.decision]+(x.trial==="1"?" · 试跑":x.auto_mask==="1"?" · 自动分割":""));
+   add("strong",title(x));add("small",x.priority+"　"+x.background+"　前景 "+(x.fg_ratio*100).toFixed(1)+"%"+(x.core16_fraction!==""?"　核心 "+(x.core16_fraction*100).toFixed(1)+"%":""));
+   add("p",x.reason);if(x.same_image_rows)add("small","同图其他掩码　"+x.same_image_rows);
+   $("main").append(a)
+ }
+}
+$("#group").onchange=render;$("#q").oninput=render;
+document.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{$(".active").classList.remove("active");b.classList.add("active");view=b.dataset.key;render()});
+render()
+</script></html>

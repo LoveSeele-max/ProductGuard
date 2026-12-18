@@ -1,0 +1,190 @@
+{
+  "sdxl": {
+    "repo_id": "diffusers/stable-diffusion-xl-1.0-inpainting-0.1",
+    "revision": "115134f363124c53c7d878647567d04daf26e41e",
+    "files": {
+      "README.md": {
+        "size": 4861,
+        "git_blob": "50a076318d56fcc0f53aadef808cc640c2eeee5e"
+      },
+      "model_index.json": {
+        "size": 690,
+        "git_blob": "8cab34157f46b4c35107a65e48a7236057ad6e46"
+      },
+      "scheduler/scheduler_config.json": {
+        "size": 479,
+        "git_blob": "9e13de2afd2250977d01837deed2b1c35b75e552"
+      },
+      "text_encoder/config.json": {
+        "size": 746,
+        "git_blob": "a34c80dc728ab0a61bc5f7e849fad01723f94a01"
+      },
+      "text_encoder/model.fp16.safetensors": {
+        "size": 246144867,
+        "sha256": "fc83cf401d930147807e7c44021c164bcc5508c9d4cc0ff35f4e354685ca9cd0"
+      },
+      "text_encoder_2/config.json": {
+        "size": 758,
+        "git_blob": "8f0f26a6056dd0aae0437184a1871eed6006e170"
+      },
+      "text_encoder_2/model.fp16.safetensors": {
+        "size": 1389382884,
+        "sha256": "a8622bd41f8d359df484fdf9de091edb9337a2fd747f0a5c9c320a62e24d1fd3"
+      },
+      "tokenizer/merges.txt": {
+        "size": 524619,
+        "git_blob": "76e821f1b6f0a9709293c3b6b51ed90980b3166b"
+      },
+      "tokenizer/special_tokens_map.json": {
+        "size": 472,
+        "git_blob": "2c2130b544c0c5a72d5d00da071ba130a9800fb2"
+      },
+      "tokenizer/tokenizer_config.json": {
+        "size": 737,
+        "git_blob": "2e8612a429492973fe60635b3f44a28b065cfac0"
+      },
+      "tokenizer/vocab.json": {
+        "size": 1059962,
+        "git_blob": "469be27c5c010538f845f518c4f5e8574c78f7c8"
+      },
+      "tokenizer_2/merges.txt": {
+        "size": 524619,
+        "git_blob": "76e821f1b6f0a9709293c3b6b51ed90980b3166b"
+      },
+      "tokenizer_2/special_tokens_map.json": {
+        "size": 460,
+        "git_blob": "ae0c5be6f35217e51c4c000fd325d8de0294e99c"
+      },
+      "tokenizer_2/tokenizer_config.json": {
+        "size": 725,
+        "git_blob": "a8438e020c4497a429240d6b89e0bf9a6e2ffa92"
+      },
+      "tokenizer_2/vocab.json": {
+        "size": 1059962,
+        "git_blob": "469be27c5c010538f845f518c4f5e8574c78f7c8"
+      },
+      "unet/config.json": {
+        "size": 1932,
+        "git_blob": "2fa48c31c3a64ba04fa8a76ac91f086d6309b406"
+      },
+      "unet/diffusion_pytorch_model.fp16.safetensors": {
+        "size": 5135178560,
+        "sha256": "6470840731e98cc16713ddf3ac7ee458c9fdbcb881a98c6727cd4a938f227d3f"
+      },
+      "vae/config.json": {
+        "size": 659,
+        "git_blob": "4a3bb2e796869bdfa617fd28162f4087c4f771e3"
+      },
+      "vae/diffusion_pytorch_model.fp16.safetensors": {
+        "size": 167335338,
+        "sha256": "4ad62825e5c8b31eefb77355ba6693785619bf7d669d9b1a6fd9f19dec6d65b3"
+      }
+    }
+  },
+  "fill": {
+    "repo_id": "black-forest-labs/FLUX.1-Fill-dev",
+    "revision": "7326a96224b2513681b5d97281c83af967926bb6",
+    "files": {
+      "LICENSE.md": {
+        "size": 18621,
+        "git_blob": "763a44c31c02064a8388981040487ce8731ddc86"
+      },
+      "README.md": {
+        "size": 4392,
+        "git_blob": "efe6039586ac9fe3ff95c5cb8ad8a0881fa7d514"
+      },
+      "model_index.json": {
+        "size": 540,
+        "git_blob": "b09a49f0a56a59b9fcaba3087ab3982fcdc79b95"
+      },
+      "scheduler/scheduler_config.json": {
+        "size": 299,
+        "git_blob": "9ab63efc0533c769b781dddbd177fad8c8c18d49"
+      },
+      "text_encoder/config.json": {
+        "size": 561,
+        "git_blob": "d496a6a2474172a0b3f2b19ea97d90e84287b075"
+      },
+      "text_encoder/model.safetensors": {
+        "size": 246144352,
+        "sha256": "893d67a23f4693ed42cdab4cbad7fe3e727cf59609c40da28a46b5470f9ed082"
+      },
+      "text_encoder_2/config.json": {
+        "size": 741,
+        "git_blob": "cf6c4d78b3b4f575a8b296ee5fccf6ab4e14c686"
+      },
+      "text_encoder_2/model-00001-of-00002.safetensors": {
+        "size": 4994582224,
+        "sha256": "ec87bffd1923e8b2774a6d240c922a41f6143081d52cf83b8fe39e9d838c893e"
+      },
+      "text_encoder_2/model-00002-of-00002.safetensors": {
+        "size": 4530066360,
+        "sha256": "a5640855b301fcdbceddfa90ae8066cd9414aff020552a201a255ecf2059da00"
+      },
+      "text_encoder_2/model.safetensors.index.json": {
+        "size": 19885,
+        "git_blob": "c8728bc3dca59d2616a2a594cbac3ddb9eb77d5b"
+      },
+      "tokenizer/merges.txt": {
+        "size": 524619,
+        "git_blob": "76e821f1b6f0a9709293c3b6b51ed90980b3166b"
+      },
+      "tokenizer/special_tokens_map.json": {
+        "size": 588,
+        "git_blob": "cf0682d6de72c1547f41b4f6d7c59f62deffef94"
+      },
+      "tokenizer/tokenizer_config.json": {
+        "size": 705,
+        "git_blob": "180a4e1be2a7d0b38a44108d6f24f585f35147b1"
+      },
+      "tokenizer/vocab.json": {
+        "size": 1059962,
+        "git_blob": "469be27c5c010538f845f518c4f5e8574c78f7c8"
+      },
+      "tokenizer_2/special_tokens_map.json": {
+        "size": 2543,
+        "git_blob": "17ade346a1042cbe0c1436f5bedcbd85c099d582"
+      },
+      "tokenizer_2/spiece.model": {
+        "size": 791656,
+        "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+      },
+      "tokenizer_2/tokenizer.json": {
+        "size": 2424235,
+        "git_blob": "21ed409afa3df5a822caa0fd5da30d13941f90b5"
+      },
+      "tokenizer_2/tokenizer_config.json": {
+        "size": 20817,
+        "git_blob": "b336fa236135e6c87e246485e4d69e415cc57da0"
+      },
+      "transformer/config.json": {
+        "size": 393,
+        "git_blob": "9a19ee2be2959dc5e225b4d9c61f3e969dbfefb1"
+      },
+      "transformer/diffusion_pytorch_model-00001-of-00003.safetensors": {
+        "size": 9985006384,
+        "sha256": "4cef6b166b2163ba9a01ccb68bf53054556852b69b32c0565dfe0741d28982d7"
+      },
+      "transformer/diffusion_pytorch_model-00002-of-00003.safetensors": {
+        "size": 9949328904,
+        "sha256": "cd99fdd45ac404a9c98c939bdc986647cd5160ca48b8e679e81d3d59c2b9a1e0"
+      },
+      "transformer/diffusion_pytorch_model-00003-of-00003.safetensors": {
+        "size": 3870584832,
+        "sha256": "ed878852603579083b4a4ea80544504faca9f42ebd41aaa103c3023ee2ebfbd5"
+      },
+      "transformer/diffusion_pytorch_model.safetensors.index.json": {
+        "size": 121262,
+        "git_blob": "21f6c277a5b661e77f9b259c05ca7dad2a29f559"
+      },
+      "vae/config.json": {
+        "size": 774,
+        "git_blob": "ed8c04742888d41b78298d360299f40710fa20ae"
+      },
+      "vae/diffusion_pytorch_model.safetensors": {
+        "size": 335306212,
+        "sha256": "8c717328c8ad41faab2ccfd52ae17332505c6833cf176aad56e7b58f2c4d4c94"
+      }
+    }
+  }
+}
