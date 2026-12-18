@@ -1,0 +1,18 @@
+{
+  "run": "dev-sdxl-v1",
+  "trial_sha256": "48749a94ad4c26a8c80b74642223a321b5cf3e986f3b011577d60d56f43348e9",
+  "extra_seeds": {
+    "008": 2026121805,
+    "039": 2026121806,
+    "072": 2026121807,
+    "056": 2026121808
+  },
+  "studio": "A warm gray matte tabletop in a minimalist photo studio, soft light from the upper left, natural contact shadow.",
+  "studio_ids": [
+    "079",
+    "040",
+    "103",
+    "043"
+  ],
+  "pivot": 0.35
+}
