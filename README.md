@@ -2,6 +2,8 @@
 
 在固定位置和视角下，使用商品掩码重绘广告背景。先保留原生生成图 A，再从同一次解码生成核心回贴图 B，分别检查商品形状、包装文字和边缘。
 
+[SDXL development results](docs/runs/sdxl-dev.md) · [Candidate configuration](configs/sdxl-candidate.json)
+
 ## 数据和环境
 
 使用 Python 3.11，在仓库根目录运行。代码和 productguard-workspace 是同级目录。数据、权重和生成图均在工作区，仓库只保留代码、配置和实验记录。

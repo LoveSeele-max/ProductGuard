@@ -67,11 +67,32 @@ def render(scene,ids,modes):
             page.save(REPORT/f"{scene}-{version}-{start//4+1}.jpg",quality=95,subsampling=0)
     write_csv(REPORT/f"{scene}.csv",rows)
     write_csv(REPORT/f"{scene}-trace.csv",signals)
+    details(scene,modes)
     print(scene,len(rows),"records",sum(r["reused"] for r in rows),"reused")
     for m in modes[2:]:
         sub=[r for r in rows if r["mode"]==m]
         print(m,"mean band changes vs open", [round(np.mean([r[v+"_band_mae"] for r in sub]),3)
                                               for v in ("raw","composite")])
+
+
+def details(scene, modes):
+    # Unpadded content is sampled here in canvas coordinates (no additional resize).
+    points={"079":(540,560), "040":(250,480), "103":(300,300), "043":(270,690),
+            "008":(420,470), "039":(812,390), "072":(320,665), "056":(155,490)}
+    ids=list(ROWS) if scene=="navy" else DEV["studio_ids"]
+    page=Image.new("RGB",(60+262*(len(modes)+1),50+160*len(ids)),"#edf2f7")
+    draw=ImageDraw.Draw(page)
+    font=ImageFont.truetype("DejaVuSans-Bold.ttf",18)
+    labels=dict(standard="B standard",open="F open",early="D early",late="D late")
+    for i,title in enumerate(["Original"]+[labels[m] for m in modes]):
+        draw.text((60+262*i,12),title,font=font,fill="#17364e")
+    for i,key in enumerate(ids):
+        x,y=points[key]
+        draw.text((8,110+160*i),key,font=font,fill="#17364e")
+        frames=[inputs(key)[0]]+[Image.open(folder(scene,key,m)/"B_canvas.png") for m in modes]
+        for j,frame in enumerate(frames):
+            page.paste(frame.crop((x-128,y-75,x+128,y+75)),(60+262*j,45+160*i))
+    page.save(REPORT/(scene+"-detail.png"))
 
 
 def pilot_sheet():
