@@ -43,6 +43,12 @@ python scripts/run_trial.py sdxl
 python scripts/report_trial.py sdxl
 ```
 
-FLUX 准备好后将两条命令中的 sdxl 改为 fill。两条管线共用开发集、种子、提示和画布。同一整数种子不意味着不同模型使用相同噪声。每次保存实际噪声与首步前状态。任务按商品串行执行，已完成且哈希一致时跳过。若某项失败，先把失败目录改名归档，保留日志，再以同一配置重试。
+FLUX 试跑时将两条命令中的 sdxl 改为 fill。两条管线共用开发集、种子、提示和画布。同一整数种子不意味着不同模型使用相同噪声。每次保存实际噪声与首步前状态。任务按商品串行执行，已完成且哈希一致时跳过。若某项失败，先把失败目录改名归档，保留日志，再以同一配置重试。
 
 [SDXL 试跑记录](docs/runs/sdxl.md) · [逐件数据](docs/runs/sdxl.csv) · [输入几何](docs/runs/geometry.csv)
+
+## 配对复核
+
+双模型试跑完成后运行 `python scripts/compare_trial.py`，核对两套输入和输出、复算 FLUX 的初始噪声打包，生成六列对照图。此步骤不调用生成模型。
+
+[首轮比选记录](docs/runs/paired.md) · [FLUX 逐件数据](docs/runs/fill.csv)
