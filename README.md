@@ -54,3 +54,5 @@ FLUX 试跑时将两条命令中的 sdxl 改为 fill。两条管线共用开发�
 双模型试跑完成后运行 `python scripts/compare_trial.py`，核对两套输入和输出、复算 FLUX 的初始噪声打包，生成六列对照图。此步骤不调用生成模型。
 
 [首轮比选记录](docs/runs/paired.md) · [FLUX 逐件数据](docs/runs/fill.csv)
+
+[SDXL structure ablation: four matched items, six paths](docs/runs/structure.md)

@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProductGuard · 结构保护实验</title>
+<style>
+*{box-sizing:border-box}body{background:#eef3f6;color:#152d41;margin:0;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:1190px;margin:0 auto;padding:20px 3% 32px}header{font-weight:bold;letter-spacing:2px;color:#087260;font-size:13px}h1{font-size:26px;margin:6px 0}
+p{margin:8px 0;color:#456173}nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+select,button{font:inherit;border:1px solid #c4d3dc;background:white;border-radius:8px;color:inherit;padding:7px 10px;cursor:pointer}
+button[aria-pressed=true]{background:#086654;color:white;border-color:#086654}
+section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+#viewer{position:relative;overflow:hidden;cursor:ew-resize;touch-action:none;background:#d1dce3;user-select:none;margin:auto;width:100%;max-width:73vh;border-radius:10px}
+img{position:absolute;max-width:none;pointer-events:none}#divider{position:absolute;top:0;bottom:0;background:white;width:2px;box-shadow:0 0 3px #0009}
+#divider:after{content:'↔';font-size:22px;text-align:center;background:white;position:absolute;top:47%;left:-15px;width:32px;height:32px;border-radius:50%;box-shadow:0 2px 10px #0004}
+aside{background:white;border-radius:12px;padding:15px}label{display:block;margin:10px 0;color:#234357}select{width:100%}
+#range{accent-color:#086654;width:100%}strong{font-size:17px}
+#scores{display:flex;justify-content:space-between;font-weight:bold;font-size:20px;color:#086654}
+#caption{display:flex;justify-content:space-between;background:#17364e;color:white;padding:8px 15px;margin:0 auto 8px;max-width:73vh;border-radius:8px}
+small{display:block;color:#587185;margin-top:10px}hr{border:none;border-top:1px solid #d8e3e8;margin:16px 0}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:10px}#viewer{max-width:100%}h1{font-size:22px}aside{padding:10px}}
+</style>
+<main><header>PRODUCTGUARD / SDXL</header><h1>细结构保护对照</h1>
+<p>拖动白线查看同一商品的两种结果。左、右两图共用画布和种子。默认用 D 对 I 看组合效果。</p>
+<nav id="products"></nav><nav id="pairs"></nav>
+<section><div><div id="caption"><span id="lc"></span><span id="rc"></span></div>
+<div id="viewer"><img id="right" alt="右侧结果"><img id="left" alt="左侧结果"><div id="divider"></div></div></div>
+<aside><strong id="title"></strong><p id="note"></p>
+<label>左侧<select id="L"></select></label><label>右侧<select id="R"></select></label>
+<label>分割线<input type="range" min="0" max="100" id="range" value="50"></label>
+<nav><button id="zoom">放大细节</button><button id="mode">看直接解码</button></nav>
+<hr><strong>边缘与原图的平均绝对差</strong><div id="scores"></div>
+<small>固定使用旧边带，RGB 范围 0–255。数值低仅表示更接近原图，不能判断白边、粘连或场景自然度。</small>
+<small>四件开发样本，每件一个种子。原图和生成结果均为本地无损 PNG。</small></aside></section></main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const labels={P:'原图',B:'标准掩码',F:'旧掩码',D:'旧掩码 + 后强',G:'新掩码',H:'新掩码 + 后强',I:'H + 最大池化'};
+const info={'072':['折叠椅','检查交叉腿和铆钉，也留意椅腿后方凭空多出的白色支杆。'],'039':['发梳','检查齿尖与背景能否分开，部分齿缝仍有浅色的连接。'],'043':['环形陶瓶','瓶口的保护有所增强。观察瓶口是否连到后方柱子，以及内圈有无深色双边。'],'040':['跑鞋','查看鞋跟上原图没有的红色结构。切换至 B 检查旧基线的额外字符。']};
+const pairs=[['DI','D / I　组合效果'],['FG','F / G　只改掩码'],['DH','D / H　固定注入改掩码'],['HI','H / I　只改池化'],['BI','B / I　对比标准组']];
+let key='072',zoom=false,raw=false;
+function btn(where,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(where).append(b);return b}
+const products=Object.keys(data).map(k=>[k,btn('products',k+' '+info[k][0],()=>{key=k;render()})]);
+const buttons=pairs.map(([p,t])=>[p,btn('pairs',t,()=>{$('L').value=p[0];$('R').value=p[1];render()})]);
+for(const id of ['L','R']){for(const [k,v] of Object.entries(labels))$(id).add(new Option(k+'　'+v,k));$(id).onchange=render}
+$('L').value='D';$('R').value='I';
+function slide(){const a=+$('range').value;$('divider').style.left=a+'%';$('left').style.clipPath='inset(0 '+(100-(a/100*vw+ox)/width*100)+'% 0 0)'}
+let vw,ox,width;
+function render(){
+const item=data[key],l=$('L').value,r=$('R').value;
+for(const [k,b] of products)b.setAttribute('aria-pressed',String(k===key));
+for(const [p,b] of buttons)b.setAttribute('aria-pressed',String(p===l+r));
+$('title').textContent=key+' · '+info[key][0];$('note').textContent=info[key][1];
+$('zoom').textContent=zoom?'看全图':'放大细节';$('mode').textContent=raw?'看回贴结果':'看直接解码';
+const [w,h,x,y]=item.box; width=w;vw=zoom?284:w;ox=zoom?x-142:0;
+const vh=zoom?284:h,oy=zoom?y-142:0;
+$('viewer').style.aspectRatio=vw+'/'+vh;
+for(const [id,t,tag] of [['left',l,'lc'],['right',r,'rc']]){
+const im=$(id);im.src='data:image/png;base64,'+item.images[t==='P'?'P':t+(raw?'A':'B')];
+Object.assign(im.style,{left:(-100*ox/vw)+'%',top:(-100*oy/vh)+'%',width:100*w/vw+'%'});
+$(tag).textContent=t+(t==='P'?' 原图':raw?' · 解码':' · 回贴')}
+const score=k=>k+' '+(k==='P'?'0.00':item.stats[k][raw?0:1].toFixed(2));
+$('scores').replaceChildren(...[l,r].map(k=>{const node=document.createElement('span');node.textContent=score(k);return node}));
+slide()}
+$('range').oninput=slide;
+function move(e){const b=$('viewer').getBoundingClientRect();$('range').value=100*(e.clientX-b.left)/b.width;slide()}
+$('viewer').onpointerdown=e=>{$('viewer').setPointerCapture(e.pointerId);move(e)};
+$('viewer').onpointermove=e=>{if($('viewer').hasPointerCapture(e.pointerId))move(e)};
+$('zoom').onclick=()=>{zoom=!zoom;render()};$('mode').onclick=()=>{raw=!raw;render()};render()
+</script></html>
