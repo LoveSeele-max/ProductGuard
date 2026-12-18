@@ -1,6 +1,6 @@
 # ProductGuard 候选底座准备记录
 
-依据四周任务清单 v2.1.1。2026-12-17。当前完成下载前检查与 SDXL 离线加载，正式采样 0/8。主模型待定。
+依据四周任务清单 v2.1.1。2026-12-17。当前完成下载前检查与 SDXL 离线加载，初次检查时正式采样 0/8。主模型待定。
 
 | 候选 | 固定版本 | 所需文件 | 当前验证范围 |
 | --- | --- | --- | --- |
@@ -40,3 +40,5 @@ HF_HUB_OFFLINE=1 python scripts/check_inpaint.py --load fill
 > A glossy navy display pedestal with a subtle reflection and a cool rim light from the right, dark blue gradient background.
 
 Fill 使用 BF16、50 步、guidance 30。SDXL 使用 FP16、20 步、guidance 8、strength 0.99。两模型逐件使用相同的预设种子，实际噪声分别保存。每次生成 A，再用同一规则合成 B。任务 03 冻结输入与种子后再试跑。若仅有 SDXL 能运行，标为单模型可行性验证。
+
+[2026-12-18 SDXL trial results](runs/sdxl.md) · 4/8
