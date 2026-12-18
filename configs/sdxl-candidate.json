@@ -1,0 +1,20 @@
+{
+  "development": "dev-sdxl-v1",
+  "model": "sdxl",
+  "scheduler": "EulerDiscreteScheduler",
+  "num_inference_steps": 20,
+  "strength": 0.99,
+  "guidance_scale": 8,
+  "radius": 16,
+  "thin_fraction": 0.65,
+  "max_weight": 0.5,
+  "pivot": 0.35,
+  "choice": "late",
+  "studio_ids": [
+    "079",
+    "040",
+    "103",
+    "043"
+  ],
+  "status": "development_candidate"
+}
