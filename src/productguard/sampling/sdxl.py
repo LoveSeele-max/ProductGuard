@@ -59,11 +59,14 @@ class EdgeInjection:
         self.pixels, self.mode, self.pivot = weight, mode, pivot
         self.trace, self.snapshots = [], {}
 
+    def latent_weight(self, z):
+        return spatial(self.pixels, z)
+
     def __call__(self, pipe, i, timestep, kwargs):
         s, z = pipe.scheduler, kwargs["latents"]
         if i == 0:
             self.schedule = coefficients(s, self.mode, self.pivot).tolist()
-            self.spatial = spatial(self.pixels, z)
+            self.spatial = self.latent_weight(z)
             self.support = self.spatial > 0
             if not self.support.any():
                 raise ValueError("Empty latent band")

@@ -89,6 +89,15 @@ def sample(pipe,scene,key,mode,common):
     image,c,r=inputs(key)
     mask=Image.fromarray((~(c.fg if mode=="standard" else r.core)).astype(np.uint8)*255)
     cb=EdgeInjection(r.weight,mode,DEV["pivot"]) if mode in ("early","late","zero") else None
+    mask_file=OUT/"inputs"/key/("M.png" if mode=="standard" else "M_open.png")
+    generate(pipe,scene,key,mode,common,path,(image,c,r),mask,mask_file,cb)
+
+
+def generate(pipe,scene,key,mode,common,path,prepared,mask,mask_file,cb):
+    """Run a single matched sample; keep pixel compositing independent of the inpaint mask."""
+    image,c,r=prepared
+    if not np.array_equal(np.asarray(mask),np.asarray(Image.open(mask_file))):
+        raise ValueError("Mask does not match recorded input")
     generator=torch.Generator(device="cpu").manual_seed(SEEDS[key])
     path.mkdir(parents=True,exist_ok=False)
     try:
@@ -125,7 +134,7 @@ def sample(pipe,scene,key,mode,common):
                  config=CFG["sdxl"],width=image.width,height=image.height,crop=list(c.box),
                  steps=pipe.scheduler.step_index-pipe.scheduler.begin_index,seconds=round(seconds,4),
                  peak_allocated_mib=round(peak,1),core_max=0,image_sha256=ROWS[key]["image_sha256"],
-                 mask_sha256=digest(OUT/"inputs"/key/("M.png" if mode=="standard" else "M_open.png")),
+                 mask_sha256=digest(mask_file),
                  files={p.name:digest(p) for p in sorted(path.iterdir()) if p.is_file()})
         dump(path/"record.json",rec)
         print(scene,key,mode,rec["steps"],rec["seconds"],rec["peak_allocated_mib"],flush=True)

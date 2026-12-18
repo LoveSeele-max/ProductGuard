@@ -1,0 +1,15 @@
+{
+  "run": "structure-v1",
+  "scene": "navy",
+  "ids": [
+    "072",
+    "039",
+    "043",
+    "040"
+  ],
+  "opening_radius": 16,
+  "min_pixels": 32,
+  "guard_radius": 24,
+  "max_weight": 0.5,
+  "dev_sha256": "0c25b7908886d42c2b6ded78a9915120646b117830b2bf47d4448c9e9e845075"
+}
