@@ -1,0 +1,24 @@
+{
+  "run": "trial-v1",
+  "prompt": "A glossy navy display pedestal with a subtle reflection and a cool rim light from the right, dark blue gradient background.",
+  "long_edge": 1024,
+  "multiple": 16,
+  "radius": 16,
+  "thin_fraction": 0.65,
+  "seeds": {
+    "103": 2026121803,
+    "079": 2026121801,
+    "040": 2026121802,
+    "043": 2026121804
+  },
+  "sdxl": {
+    "num_inference_steps": 20,
+    "guidance_scale": 8,
+    "strength": 0.99
+  },
+  "fill": {
+    "num_inference_steps": 50,
+    "guidance_scale": 30,
+    "strength": 1
+  }
+}
