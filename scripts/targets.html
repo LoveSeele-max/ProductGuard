@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProductGuard · 目标商品选择</title>
+<style>
+*{box-sizing:border-box}body{background:#eff3f7;color:#102b47;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{width:min(1400px,94%);margin:auto}header{background:#102b47;color:white;padding:18px 3%;font-size:22px;font-weight:bold}
+nav,aside{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:16px 0}
+button,a{color:#165487;font:inherit;text-decoration:none}button{padding:7px 12px;background:white;border:1px solid #bbcddd;border-radius:6px;cursor:pointer}
+.active{color:white;background:#15549a}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.card,section{background:white;padding:12px;border-radius:10px;min-width:0}
+.card{cursor:pointer;border:2px solid transparent}.here{border-color:#2672bc}
+img{display:block;width:100%;object-fit:contain}#grid img{aspect-ratio:1;margin:10px 0;background:#edf1f5}
+h2{margin:0;font-size:18px}section{margin:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+p{margin:8px 0}small{color:#496781}#reason{background:#eff6ff;padding:12px;border-left:3px solid #2672bc}
+@media(max-width:920px){#grid{grid-template-columns:repeat(2,1fr)}section{grid-template-columns:1fr}}
+</style>
+<header>ProductGuard　目标商品选择实验</header>
+<main><nav id="nav"></nav>
+<aside><a href="overview.png">四件总览 ↗</a><a href="evidence.csv">几何与相似度 ↗</a><a href="identity.csv">裁判原始结论 ↗</a>
+<small>点击方法查看裁图，点击图片查看原尺寸。Q3 使用额外的空展台图。</small></aside>
+<div id="grid"></div><p id="note"></p>
+<section><div><h2 id="title"></h2><img id="pair" alt="原图与输出的商品局部"></div>
+<div><h2>JudgeGate · 商品身份复核</h2><p id="reason"></p>
+<p id="detail"></p><a id="mask">匹配掩码 ↗</a>　<a id="all">全图前景 ↗</a>　<a id="trace">裁判记录 ↗</a>
+<h2 style="margin-top:16px">实际编辑指令</h2><p id="prompt"></p></div></section>
+<p>身份 PASS 仅表示裁判认为是同一件商品。是否清除干扰物、保持位置和文字、接触面是否合理，需要另外看图。前景预测可能包括手或倒影，也可能漏掉细部。面积变化以原始商品掩码为基准。</p></main>
+<script>
+const data=__CASES__,get=id=>document.getElementById(id)
+const names={"072":"折叠椅","043":"环形陶瓶","079":"薯片袋","008":"圆盒"}
+const tags={source:"参考原图",Q1:"Q1 简短",T1:"T1 指定商品",T2:"T2 指定并排除",Q3:"Q3 双图"}
+function inspect(k,t){
+ const v=data[k][t],root=k+"/"+t
+ for(const c of get("grid").children)c.classList.toggle("here",c.dataset.tag===t)
+ get("title").textContent=tags[t]+" · 独立裁框"
+ get("pair").hidden=v.crop!=="True"
+ if(!get("pair").hidden)get("pair").src=root+"-pair.png"
+ get("reason").textContent=v.identity+"　"+v.reason
+ get("detail").textContent=v.iou?"框中心偏移（右、下）为 "+v.dx_px+"、"+v.dy_px+" px，占图像对角线 "+v.drift_pct+"%。前景面积变化 "+v.area_delta_pct+"%。"+(v.multiple==="True"?"检测到多个大前景。":""):v.status
+ get("note").textContent=v.note||"尚未目视核对"
+ if(v.merged)get("detail").textContent="手与盒子连在同一预测掩码中，几何指标和前景相似度均受污染，不能用于判断圆盒是否移位。"
+ get("prompt").textContent=v.prompt
+ get("mask").hidden=!v.iou;get("mask").href=root+"-mask.png"
+ get("all").hidden=!v.iou;get("all").href=root+"-all.png"
+ get("trace").href=root+"-judgment.json"
+}
+function show(k){
+ for(const b of get("nav").children)b.classList.toggle("active",b.dataset.key===k)
+ get("grid").replaceChildren()
+ for(const [t,label] of Object.entries(tags)){
+  const v=data[k][t],card=document.createElement("div"),img=new Image(),a=document.createElement("a"),p=document.createElement("small")
+  card.className="card";card.dataset.tag=t;card.textContent=label
+  img.src=a.href=k+"/"+t+".png";img.alt=label;a.target="_blank";a.append(img)
+  p.textContent=v?"IoU "+(v.iou||"—")+" · DINO "+(v.cosine_masked||"—")+" · "+v.identity:"原图与人工商品掩码"
+  if(v&&v.merged)p.textContent="手与盒子合并，几何测量不可靠 · "+v.identity
+  card.append(a)
+  if(v&&v.note){const badge=document.createElement("div");badge.textContent=v.clear?"已清除干扰物":"仍有干扰物";badge.style.color=v.clear?"#04785f":"#a04b1a";card.append(badge)}
+  card.append(p);if(v)card.onclick=()=>inspect(k,t);get("grid").append(card)
+ }
+ inspect(k,"T2")
+}
+for(const [k,v] of Object.entries(names)){
+ const b=document.createElement("button");b.dataset.key=k;b.textContent=k+" "+v;b.onclick=()=>show(k);get("nav").append(b)
+}
+show("043")
+</script></html>
