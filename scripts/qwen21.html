@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProductGuard · 深蓝展台对照</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f4f8;color:#132642;font:15px/1.55 system-ui,"Microsoft Yahei",sans-serif;margin:0}
+main,header>div{width:min(1280px,94%);margin:auto}header{background:#0a203c;color:white;padding:20px 0}
+header>div,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header>div{justify-content:space-between}
+h1,h2,p,figure{margin:0}h1{font-size:23px;letter-spacing:.3px}h2{font-size:19px;margin:22px 0 10px}
+a{color:#1350a0;text-decoration:none}header a{color:#ade3ff;margin-left:16px}nav{margin:20px 0}
+button,select{font:inherit;background:white;border:1px solid #c7d2df;border-radius:7px;padding:7px 12px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#104c92;color:white;border-color:#104c92}
+#top{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start}
+section{background:white;border:1px solid #dce1ea;border-radius:13px;padding:16px}
+#stage{position:relative;max-width:100%;margin:auto;overflow:hidden;cursor:ew-resize;touch-action:pan-y}
+img{display:block;width:100%}#after{background:#fff}#after,#bar{position:absolute;top:0;height:100%}#bar{width:2px;background:white;box-shadow:0 0 5px #162038;pointer-events:none}
+#stage img{pointer-events:none}input{width:100%;accent-color:#1350a0;margin:13px 0 0}
+#controls{justify-content:space-between;margin-bottom:12px}#summary{color:#54677e;margin:7px 0 14px}
+#note{background:#eff6ff;padding:12px 14px;border-left:3px solid #256ebb;border-radius:5px}
+#prompt{margin:8px 0;color:#4b607a}#zoom,#grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+#grid{grid-template-columns:repeat(3,1fr);padding-bottom:32px}figcaption{padding:6px 0;font-weight:600}
+figure img{object-fit:contain;background:#e2e7ed;border-radius:5px}
+#grid img{aspect-ratio:1}small{color:#51647b}details{margin-top:14px}summary{cursor:pointer;color:#195294}
+@media(max-width:850px){#top{grid-template-columns:1fr}#grid{grid-template-columns:repeat(2,1fr)}header a{margin:0 16px 0 0}nav{gap:5px}button,select{padding:6px;font-size:14px}}
+</style>
+<header><div><h1>ProductGuard　深蓝展台对照</h1><div>开发集 · 离线回放
+<a href="overview.png">六件总览 ↗</a><a href="target.png">点名对照 ↗</a><a href="costs.csv">运行记录 ↓</a></div></div></header>
+<main>
+<nav id="nav"></nav>
+<div id="top">
+<section>
+<div id="controls" class="row"><label>左侧 <select id="l"></select></label><label>右侧 <select id="r"></select></label></div>
+<div id="stage"><img id="before" alt="左侧图"><img id="after" alt="右侧图"><div id="bar"></div></div>
+<input id="range" aria-label="左右分界" type="range" min="0" max="100" value="50">
+<small>拖动图片或滑块查看同一坐标。图像未做配准，点击下方小图查看原尺寸。</small>
+</section>
+<section>
+<h2 id="title" style="margin-top:0"></h2>
+<p id="summary"></p><p id="note"></p>
+<h2 id="focus"></h2><div id="zoom"></div>
+<p class="row"><a id="details">六张局部 ↗</a><a id="seal" href="079/seal.png">净含量单独裁框 ↗</a><a id="plate">Q3 空展台 ↗</a><a id="record">右图记录 ↗</a></p>
+<details open><summary>右图输入</summary><p id="prompt"></p></details>
+<small>Q1 简短指令 · Q2 增加结构与文字约束 · Q3 再加入空展台参考。点名仅作额外诊断。A 与 B 来自同一次 SDXL 推理，B 额外恢复商品核心。时间为各自记录的推理秒数。</small>
+</section>
+</div>
+<h2>整图对照</h2><div id="grid"></div>
+</main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id)
+const labels={source:"原图",A:"SDXL A",B:"SDXL B",Q1:"Q1 简短",Q2:"Q2 保护",Q3:"Q3 双图",target:"点名诊断"}
+let key,item
+function split(){
+ const v=el("range").value
+ el("after").style.clipPath="inset(0 0 0 "+v+"%)"
+ el("bar").style.left=v+"%"
+}
+function move(e){
+ const rect=el("stage").getBoundingClientRect()
+ el("range").value=(e.clientX-rect.left)*100/rect.width
+ split()
+}
+el("range").oninput=split
+el("stage").onpointerdown=e=>{el("stage").setPointerCapture(e.pointerId);move(e)}
+el("stage").onpointermove=e=>{if(el("stage").hasPointerCapture(e.pointerId))move(e)}
+function tile(t,detail){
+ const f=document.createElement("figure"), a=document.createElement("a"), im=new Image(), c=document.createElement("figcaption")
+ a.href=key+"/"+t+".png";a.target="_blank";im.src=key+"/"+t+(detail?"-detail":"")+".png";im.alt=labels[t]
+ c.textContent=labels[t]+(item.times[t]?" · "+item.times[t].toFixed(2)+" s":"")
+ a.append(im);f.append(a,c);return f
+}
+function update(){
+ const l=el("l").value,r=el("r").value
+ el("before").src=key+"/"+l+".png";el("after").src=key+"/"+r+".png"
+ el("zoom").replaceChildren(tile(l,true),tile(r,true))
+ el("record").hidden=!r.startsWith("Q")&&r!=="target"
+ el("record").href=key+"/"+r+".json"
+ el("prompt").textContent=r==="source"?"冻结输入画布":r==="A"||r==="B"?"原图、背景掩码与英文深蓝场景指令。":(r==="target"?data.target:"")+data.prompt+(r==="Q2"||r==="Q3"?data.constraint:"")+(r==="Q3"?"（第二张图为同尺寸空展台）":"")
+ split()
+}
+function select(k){
+ key=k;item=data.items[k]
+ for(const b of el("nav").children)b.setAttribute("aria-pressed",b.dataset.key===k)
+ for(const side of ["l","r"]){
+  el(side).replaceChildren(...item.tags.map(t=>new Option(labels[t],t)))
+  el(side).onchange=update
+ }
+ el("l").value=k==="072"?"Q1":"source";el("r").value=k==="072"?"target":"Q1"
+ el("stage").style.width=(item.size[0]/item.size[1]*100)+"%"
+ el("range").value=50
+ el("title").textContent=k+"  "+item.name
+ el("summary").textContent="Qwen-Image 2.1  ·  "+item.size.join(" × ")+"  ·  40 步  ·  种子 "+item.seed
+ el("focus").textContent=item.focus+" · 同坐标局部"
+ el("note").textContent=item.note||"检查主体位置、增删部件、可读文字及接触面。"
+ el("seal").hidden=k!=="079"
+ el("details").href=key+"/details.png";el("plate").href=key+"/plate.png"
+ el("grid").replaceChildren(...item.tags.map(t=>tile(t,false)))
+ update()
+}
+for(const [k,v] of Object.entries(data.items)){
+ const b=document.createElement("button");b.textContent=k+" "+v.name;b.dataset.key=k
+ b.onclick=()=>select(k);el("nav").append(b)
+}
+select("072")
+</script>
+</html>
