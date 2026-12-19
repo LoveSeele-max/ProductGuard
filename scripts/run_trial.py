@@ -176,5 +176,5 @@ def main(model):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model",choices=LOCK)
+    parser.add_argument("model",choices=("sdxl", "fill"))
     main(parser.parse_args().model)

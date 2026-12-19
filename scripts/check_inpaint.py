@@ -54,7 +54,7 @@ def probe(model):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--load", choices=LOCK)
+    parser.add_argument("--load", choices=("sdxl", "fill"))
     args=parser.parse_args()
     for cls in (StableDiffusionXLInpaintPipeline,FluxFillPipeline):
         inspect_hooks(cls)

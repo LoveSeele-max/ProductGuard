@@ -1,6 +1,10 @@
 # ProductGuard
 
-在固定位置和视角下，使用商品掩码重绘广告背景。先保留原生生成图 A，再从同一次解码生成核心回贴图 B，分别检查商品形状、包装文字和边缘。
+输入一张商品照和场景指令，生成广告背景并检查商品结构、文字、位置与接触阴影。v2.2 优先评估 Qwen-Image 2.1 的指令编辑能力，SDXL 标准掩码加回贴保留为对照。两种路径使用独立环境，不共享依赖版本。
+
+[实习项目计划 v2.2](docs/plans/plan-v2.2.md) · [四周任务清单 v2.2](docs/plans/tasks-v2.2.md) · [Qwen-Image 2.1 部署与验证](docs/runs/qwen21.md)
+
+## 掩码重绘与历史实验
 
 [SDXL development results](docs/runs/sdxl-dev.md) · [Candidate configuration](configs/sdxl-candidate.json)
 

@@ -1,5 +1,11 @@
 # ProductGuard 候选底座准备记录
 
+## 当前方向 · v2.2
+
+优先验证 [Qwen-Image 2.1](runs/qwen21.md)，沿用 SDXL 标准回贴 B 作交付对照。指令编辑与掩码重绘的条件不同，单独记账。暂不部署 Edit-2511。参见[项目计划](plans/plan-v2.2.md)和[执行清单](plans/tasks-v2.2.md)。
+
+## 第一轮掩码重绘比选
+
 依据四周任务清单 v2.1.1。2026-12-18 已完成 8/8 次正式采样。详见[双模型逐件记录与工程建议](runs/paired.md)。
 
 | 候选 | 固定版本 | 所需文件 | 当前验证范围 |
@@ -7,7 +13,7 @@
 | [SDXL Inpainting 0.1](https://huggingface.co/diffusers/stable-diffusion-xl-1.0-inpainting-0.1) | 115134f363124c53c7d878647567d04daf26e41e | 19 个，6,941,223,330 字节 | FP16 权重和配置全部校验，CPU 加载 7 个组件，GPU 试跑 4/4 |
 | [FLUX.1 Fill-dev](https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev) | 7326a96224b2513681b5d97281c83af967926bb6 | 25 个，33,916,011,861 字节 | BF16 权重和配置全部校验，CPU 加载 7 个组件，GPU 试跑 4/4 |
 
-SDXL 模型卡标注 OpenRAIL++。本次通过 ModelScope 的 AI-ModelScope/stable-diffusion-xl-1.0-inpainting-0.1 版本 704b1a7968562d03bd4dc9b7463315daedd65250 下载，按 Hugging Face 固定版本逐文件核验。大文件比对 LFS SHA-256，普通文件比对 Git blob ID。只取 FP16 权重。Fill 模型卡要求用户同意非商业许可和账户信息共享，初次未登录请求得到 HTTP 401。现已核验分组件权重，排除根目录重复单文件。没有下载 Qwen 图像模型。
+SDXL 模型卡标注 OpenRAIL++。本次通过 ModelScope 的 AI-ModelScope/stable-diffusion-xl-1.0-inpainting-0.1 版本 704b1a7968562d03bd4dc9b7463315daedd65250 下载，按 Hugging Face 固定版本逐文件核验。大文件比对 LFS SHA-256，普通文件比对 Git blob ID。只取 FP16 权重。Fill 模型卡要求用户同意非商业许可和账户信息共享，初次未登录请求得到 HTTP 401。现已核验分组件权重，排除根目录重复单文件。该轮只测试两条掩码重绘路径。
 
 ## 环境和验证
 

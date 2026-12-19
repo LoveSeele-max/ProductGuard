@@ -1,0 +1,162 @@
+"""Offline Qwen-Image 2.1 edit on one frozen ProductGuard development canvas."""
+import argparse
+import csv
+import hashlib
+import json
+import time
+from datetime import datetime, timezone
+from importlib.metadata import version
+from pathlib import Path
+
+from PIL import Image
+
+from prepare_models import LOCK, MODELS, ROOT, matches
+
+WORK = MODELS.parent
+MODEL = LOCK["qwen21"]
+WEIGHTS = MODELS / MODEL["repo_id"].split("/")[-1]
+TRIAL = json.loads((ROOT / "configs/trial.json").read_text())
+DEV = json.loads((ROOT / "configs/dev-sdxl.json").read_text())
+CONFIG = json.loads((ROOT / "configs/qwen21.json").read_text())
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def read_input(key):
+    path = WORK / "outputs" / TRIAL["run"] / "inputs" / key / "image.png"
+    with (ROOT / "docs/runs/geometry.csv").open(encoding="utf-8-sig") as f:
+        row = next(row for row in csv.DictReader(f) if row["id"] == key)
+    if digest(path) != row["image_sha256"]:
+        raise ValueError(f"Input hash mismatch for {key}")
+    with Image.open(path) as original:
+        image = original.convert("RGB")
+    if image.size != (int(row["width"]), int(row["height"])) or any(n % 32 for n in image.size):
+        raise ValueError("Expected frozen canvas with dimensions divisible by 32")
+    return image, row
+
+
+def load_model():
+    from diffusers import QwenImage21Pipeline
+    import torch
+
+    return QwenImage21Pipeline.from_pretrained(
+        str(WEIGHTS), local_files_only=True, dtype=torch.bfloat16
+    )
+
+
+def run(args, image, row, out):
+    import torch
+
+    if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
+        raise RuntimeError("A BF16 GPU is required")
+    seed = (TRIAL["seeds"] | DEV["extra_seeds"])[args.item]
+    key = args.variant
+    prompt = CONFIG["prompt"]
+    conditions = [image]
+    if key != "Q1":
+        prompt += CONFIG["constraint"]
+    if key == "Q3":
+        with Image.open(args.plate) as plate:
+            if plate.size != image.size:
+                raise ValueError("Plate and product canvas sizes differ")
+            conditions.append(plate.convert("RGB"))
+    record = dict(
+        started_at=datetime.now(timezone.utc).isoformat(),
+        item=args.item, variant=key, prompt=prompt, seed=seed,
+        model=MODEL["repo_id"], revision=MODEL["revision"],
+        image_sha256=row["image_sha256"], crop=json.loads(row["crop"]),
+        plate_sha256=digest(args.plate) if args.plate else None,
+        config=CONFIG["settings"], input_size=image.size, dtype="bfloat16",
+        gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
+        packages={p: version(p) for p in ("torch", "torchvision", "diffusers", "transformers",
+                                          "accelerate", "Pillow", "huggingface-hub")},
+        cpu_offload=args.offload, runner_sha256=digest(Path(__file__)),
+    )
+    out.mkdir(parents=True, exist_ok=False)
+
+    def save_record(state, **extra):
+        tmp = out / "record.tmp"
+        tmp.write_text(json.dumps(dict(record, status=state, **extra),
+                                  ensure_ascii=False, indent=2) + "\n")
+        tmp.replace(out / "record.json")
+
+    save_record("running")
+    try:
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+        start = time.perf_counter()
+        pipe = load_model()
+        if args.offload:
+            pipe.enable_model_cpu_offload()
+        else:
+            pipe.to("cuda")
+        torch.cuda.synchronize()
+        record["load_s"] = round(time.perf_counter() - start, 3)
+        record["scheduler"] = type(pipe.scheduler).__name__
+        print("Loaded in", record["load_s"], "s", flush=True)
+        steps = []
+
+        def count_step(_pipe, index, _t, tensors):
+            steps.append(index)
+            return {}
+
+        generator = torch.Generator("cuda").manual_seed(seed)
+        start = time.perf_counter()
+        edited = pipe(
+            image=conditions if len(conditions) > 1 else image,
+            prompt=prompt, generator=generator, width=image.width, height=image.height,
+            callback_on_step_end=count_step, **record["config"],
+        ).images[0]
+        torch.cuda.synchronize()
+        record.update(
+            first_inference_s=round(time.perf_counter() - start, 3), steps=len(steps),
+            output_size=edited.size, mode=edited.mode,
+            peak_allocated_mib=round(torch.cuda.max_memory_allocated() / 2**20, 1),
+            peak_reserved_mib=round(torch.cuda.max_memory_reserved() / 2**20, 1),
+        )
+        canvas = out / "raw_canvas.png"
+        edited.save(canvas)
+        if steps != list(range(record["config"]["num_inference_steps"])) or edited.size != image.size:
+            raise RuntimeError("Unexpected step count or canvas size")
+        with Image.open(canvas) as check:
+            check.load()
+            if all(lo == hi for lo, hi in check.convert("RGB").getextrema()):
+                raise RuntimeError("Constant image")
+            check.crop(record["crop"]).save(out / "raw.png")
+        save_record("ok", canvas_sha256=digest(canvas), output_sha256=digest(out / "raw.png"))
+        print((out / "record.json").read_text())
+    except BaseException as exc:
+        save_record("failed", error=repr(exc))
+        raise
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--item", choices=CONFIG["items"], default="072")
+    p.add_argument("--variant", choices=("Q1", "Q2", "Q3"), default="Q1")
+    p.add_argument("--plate", type=Path, help="Empty same-size studio plate for Q3")
+    p.add_argument("--offload", action="store_true", help="Enable model CPU offload")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--run", action="store_true", help="Perform one GPU edit")
+    mode.add_argument("--load", action="store_true", help="Load all components on CPU only")
+    args = p.parse_args()
+    if (args.variant == "Q3") != bool(args.plate):
+        p.error("Supply --plate only and always for Q3")
+    image, row = read_input(args.item)
+    bad = [name for name, meta in MODEL["files"].items() if not matches(WEIGHTS / name, meta)]
+    if bad:
+        raise SystemExit(f"Missing or invalid files: {bad}")
+    print("Verified", MODEL["revision"], args.item, image.size)
+    if args.load:
+        pipe = load_model()
+        print(type(pipe).__name__, sorted(pipe.components))
+    elif args.run:
+        target = WORK / "outputs" / CONFIG["run"] / args.item / args.variant
+        run(args, image, row, target)
+
+
+if __name__ == "__main__":
+    main()
