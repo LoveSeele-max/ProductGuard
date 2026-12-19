@@ -6,6 +6,10 @@
 
 [实习项目计划 v2.2](docs/plans/plan-v2.2.md) · [四周任务清单 v2.2](docs/plans/tasks-v2.2.md) · [Qwen-Image 2.1 部署与验证](docs/runs/qwen21.md) · [六件深蓝对照与目标点名](docs/runs/qwen21-dev.md) · [目标选择与 JudgeGate 复核](docs/runs/qwen21-target.md) · [T3 构图与预算](docs/runs/qwen21-t3.md)
 
+## 源码学习
+
+[从 072 折叠椅跟读 Qwen-Image 2.1](docs/learning/qwen21-source.md) · [CPU 伴读脚本](scripts/trace_qwen21.py)
+
 ## 掩码重绘与历史实验
 
 [SDXL development results](docs/runs/sdxl-dev.md) · [Candidate configuration](configs/sdxl-candidate.json)
