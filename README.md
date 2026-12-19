@@ -1,6 +1,8 @@
 # ProductGuard
 
-输入一张商品照和场景指令，生成广告背景并检查商品结构、文字、位置与接触阴影。v2.2 优先评估 Qwen-Image 2.1 的指令编辑能力，SDXL 标准掩码加回贴保留为对照。两种路径使用独立环境，不共享依赖版本。
+**[当前主线与交付路线](docs/plans/roadmap.md)**　Qwen-Image 2.1 源码学习 → 可控图像编辑算法研发 → 商品广告生成应用交付。
+
+输入商品照片、目标商品与中文场景描述，生成保留商品身份和关键细节的广告图。允许合理重新构图。SDXL 保留为历史算法对照，JudgeGate 用于辅助诊断，推理优化暂缓。
 
 [实习项目计划 v2.2](docs/plans/plan-v2.2.md) · [四周任务清单 v2.2](docs/plans/tasks-v2.2.md) · [Qwen-Image 2.1 部署与验证](docs/runs/qwen21.md) · [六件深蓝对照与目标点名](docs/runs/qwen21-dev.md) · [目标选择与 JudgeGate 复核](docs/runs/qwen21-target.md) · [T3 构图与预算](docs/runs/qwen21-t3.md)
 
