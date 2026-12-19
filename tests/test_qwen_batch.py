@@ -72,6 +72,17 @@ class QwenBatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.spec("T3", "043")
 
+    def test_label_reference(self):
+        args = SimpleNamespace(item="008", variant="D1", offload=False, plate=None,
+                               box=[0, 0, 64, 32], detail=self.plate)
+        row = dict(image_sha256="test", crop="[0,0,64,32]")
+        spec = specification(args, self.image, row)
+        self.assertEqual(spec, dict(self.spec("T2", "008"), variant="D1", detail_box=args.box,
+                                    detail_sha256=digest(args.detail)))
+        Image.new("RGB", self.image.size, "red").save(self.plate)
+        with self.assertRaises(ValueError):
+            specification(args, self.image, row)
+
     def test_no_silent_reuse(self):
         spec = self.spec("Q1")
         for name in ("raw_canvas.png", "raw.png"):

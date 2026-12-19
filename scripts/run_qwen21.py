@@ -54,7 +54,7 @@ def specification(args, image, row):
     seed = (TRIAL["seeds"] | DEV["extra_seeds"])[args.item]
     key = args.variant
     prompt = CONFIG["prompt"]
-    if key in ("T1", "T2", "T3"):
+    if key in ("T1", "T2", "T3", "D1"):
         keep, remove = TARGET["targets"][args.item]
         prefix = keep + ("" if key == "T1" else "，" + remove) + "。"
         if key == "T3":
@@ -73,7 +73,19 @@ def specification(args, image, row):
             if plate.size != image.size:
                 raise ValueError("Plate and product canvas sizes differ")
             plate.load()
+    extra = {}
+    if key == "D1":
+        if args.plate or not getattr(args, "detail", None):
+            raise ValueError("D1 requires a detail input only")
+        x0, y0, x1, y1 = args.box
+        if not (0 <= x0 < x1 <= image.width and 0 <= y0 < y1 <= image.height):
+            raise ValueError("Invalid detail box")
+        with Image.open(args.detail) as detail:
+            if detail.mode != "RGB" or detail.size != (x1-x0, y1-y0) or detail.tobytes() != image.crop(args.box).tobytes():
+                raise ValueError("Detail differs from frozen source")
+        extra = dict(detail_sha256=digest(args.detail), detail_box=list(args.box))
     return dict(
+        **extra,
         item=args.item, variant=key, prompt=prompt, seed=seed,
         model=MODEL["repo_id"], revision=MODEL["revision"],
         image_sha256=row["image_sha256"], crop=json.loads(row["crop"]),
@@ -96,6 +108,8 @@ def run(args, image, row, out, pipe=None):
     if args.plate:
         with Image.open(args.plate) as plate:
             conditions.append(plate.convert("RGB"))
+    if args.variant == "D1":
+        conditions.append(image.crop(record["detail_box"]))
     first = pipe is None
     record.update(
         started_at=datetime.now(timezone.utc).isoformat(),

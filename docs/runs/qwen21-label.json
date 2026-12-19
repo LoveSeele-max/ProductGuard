@@ -1,0 +1,53 @@
+{
+  "vae_roi_mae": {
+    "full": 3.8257,
+    "detail": 2.0934
+  },
+  "cases": {
+    "T2": {
+      "box": [
+        362,
+        404,
+        659,
+        701
+      ],
+      "score": 0.7654631733894348,
+      "runner_up": 0.463628351688385,
+      "cpu_ms": 457.1,
+      "outside_changed": 0,
+      "changed": 63051,
+      "before": "27cd5a965f4047b26a4984a24e0fdb323c2965045197dd9b5be7ed33fefdc939",
+      "after": "281ae0012a6cebb290214d747025b47ce4562b6b21f02f8c1f4c6c10e298ac63"
+    },
+    "T3": {
+      "box": [
+        355,
+        405,
+        651,
+        701
+      ],
+      "score": 0.8314354419708252,
+      "runner_up": 0.441672146320343,
+      "cpu_ms": 457.5,
+      "outside_changed": 0,
+      "changed": 62785,
+      "before": "8da237673c1b3634234e2b2623149ad43db60a103c8696d7b7e561d25a4346dc",
+      "after": "53e665fe4800b39f7f18943c3c839828951e171dc25c6ae546a064574c261228"
+    },
+    "D1": {
+      "box": [
+        323,
+        350,
+        694,
+        721
+      ],
+      "score": 0.6118517518043518,
+      "runner_up": 0.4477241039276123,
+      "cpu_ms": 659.1,
+      "outside_changed": 0,
+      "changed": 98264,
+      "before": "61b4806f36a4deccfd106ff5c4623e1c46fcd40bddbd7b1424acf86b07feef8e",
+      "after": "a62e6a381c14f2735880067499c2eab4526640b1a7c737d92215e38452097d4e"
+    }
+  }
+}

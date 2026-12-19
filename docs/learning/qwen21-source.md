@@ -27,7 +27,7 @@
 
 | 阅读入口 | 本节关注点 |
 |---|---|
-| [run_qwen21.py](../../scripts/run_qwen21.py#L89) | 项目如何调用管线 |
+| [run_qwen21.py](https://github.com/LoveSeele-max/ProductGuard/blob/21c781345e46c249ae0136e2b3d02ec418856eeb/scripts/run_qwen21.py#L89) | 项目如何调用管线 |
 | [target_qwen21.py](../../scripts/target_qwen21.py#L11) | 历史 T2 的复用 |
 | `pipeline_qwenimage21.py` L511 | Pipeline 调用流程 |
 | `modeling_qwen3_vl.py` L1156 | 视觉特征与语言模型 |
@@ -87,11 +87,11 @@
 
 ### 1.3 项目怎么把一次请求交给模型
 
-[read_input L31](../../scripts/run_qwen21.py#L31) 比较 PNG 的 SHA-256，转 RGB，并要求尺寸和几何表一致、宽高均可被 32 整除。[specification L53](../../scripts/run_qwen21.py#L53) 拼指令并取出单件种子。`TRIAL["seeds"] | DEV["extra_seeds"]` 是两个字典的合并，072 来自后者。配置记录里还有很多审计字段，真正传进模型的参数只有下面这些。
+[read_input L31](https://github.com/LoveSeele-max/ProductGuard/blob/21c781345e46c249ae0136e2b3d02ec418856eeb/scripts/run_qwen21.py#L31) 比较 PNG 的 SHA-256，转 RGB，并要求尺寸和几何表一致、宽高均可被 32 整除。[specification L53](https://github.com/LoveSeele-max/ProductGuard/blob/21c781345e46c249ae0136e2b3d02ec418856eeb/scripts/run_qwen21.py#L53) 拼指令并取出单件种子。`TRIAL["seeds"] | DEV["extra_seeds"]` 是两个字典的合并，072 来自后者。配置记录里还有很多审计字段，真正传进模型的参数只有下面这些。
 
-[run L89](../../scripts/run_qwen21.py#L89) 接收可复用的 `pipe`。首件调用 [load_model L44](../../scripts/run_qwen21.py#L44) 以 BF16 从本地加载，再转入 CUDA。后续任务可以复用权重，每张图仍有独立的随机生成器、步数列表和输出目录。
+[run L89](https://github.com/LoveSeele-max/ProductGuard/blob/21c781345e46c249ae0136e2b3d02ec418856eeb/scripts/run_qwen21.py#L89) 接收可复用的 `pipe`。首件调用 [load_model L44](https://github.com/LoveSeele-max/ProductGuard/blob/21c781345e46c249ae0136e2b3d02ec418856eeb/scripts/run_qwen21.py#L44) 以 BF16 从本地加载，再转入 CUDA。后续任务可以复用权重，每张图仍有独立的随机生成器、步数列表和输出目录。
 
-[真正进入模型的地方 L133–139](../../scripts/run_qwen21.py#L133)
+[真正进入模型的地方 L133–139](https://github.com/LoveSeele-max/ProductGuard/blob/21c781345e46c249ae0136e2b3d02ec418856eeb/scripts/run_qwen21.py#L133)
 
 ```python
 generator = torch.Generator("cuda").manual_seed(record["seed"])
@@ -546,7 +546,7 @@ prev_sample = sample + dt * model_output
 
 不要混淆两种反变换。**潜变量的逐通道统计量**在 VAE 解码之前使用，**像素的数值范围**在解码之后处理。
 
-回到 [项目 L140–163](../../scripts/run_qwen21.py#L140)。在 CUDA 同步后记录推理时间和峰值显存，另计写盘耗时。脚本保存 `raw_canvas.png`，检查回调序号是否恰为 0 至 39、成片尺寸是否正确、图像是否为常量，之后按原始裁框保存 `raw.png`。失败会留下记录。
+回到 [项目 L140–163](https://github.com/LoveSeele-max/ProductGuard/blob/21c781345e46c249ae0136e2b3d02ec418856eeb/scripts/run_qwen21.py#L140)。在 CUDA 同步后记录推理时间和峰值显存，另计写盘耗时。脚本保存 `raw_canvas.png`，检查回调序号是否恰为 0 至 39、成片尺寸是否正确、图像是否为常量，之后按原始裁框保存 `raw.png`。失败会留下记录。
 
 这里的 `status="ok"` 说明技术流程完成。原来的 Q1 也得到 ok，但画面右侧仍有线盘桌。程序不会因为成片包含桌子就报错。
 

@@ -1,0 +1,6 @@
+{
+  "run": "qwen21-label-v1",
+  "item": "008",
+  "label_box": [325, 414, 533, 622],
+  "vae_context_box": [298, 384, 554, 640]
+}
