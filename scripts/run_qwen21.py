@@ -20,6 +20,9 @@ DEV = json.loads((ROOT / "configs/dev-sdxl.json").read_text())
 CONFIG = json.loads((ROOT / "configs/qwen21.json").read_text())
 
 
+TARGET = json.loads((ROOT / "configs/qwen21-target.json").read_text())
+
+
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -51,6 +54,9 @@ def specification(args, image, row):
     seed = (TRIAL["seeds"] | DEV["extra_seeds"])[args.item]
     key = args.variant
     prompt = CONFIG["prompt"]
+    if key in ("T1", "T2"):
+        keep, remove = TARGET["targets"][args.item]
+        prompt = keep + ("，" + remove if key == "T2" else "") + "。" + prompt
     if key == "target":
         if args.item != "072":
             raise ValueError("Target diagnostic is specific to 072")

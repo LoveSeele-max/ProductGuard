@@ -46,6 +46,20 @@ class QwenBatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.spec("Q3")
 
+    def test_target_ablation(self):
+        from target_qwen21 import TARGET, OUT, DEST, location
+
+        self.assertEqual(self.spec("T2"), dict(self.spec("target"), variant="T2"))
+        for item, (keep, remove) in TARGET["targets"].items():
+            base = self.spec("Q1", item)
+            self.assertEqual(self.spec("T1", item),
+                             dict(base, variant="T1", prompt=keep+"。"+base["prompt"]))
+            self.assertEqual(self.spec("T2", item),
+                             dict(base, variant="T2", prompt=keep+"，"+remove+"。"+base["prompt"]))
+        paths = {location(i, v) for i in TARGET["targets"] for v in ("T1", "T2")}
+        self.assertEqual(len(paths), 8)
+        self.assertEqual({p for p in paths if not p.is_relative_to(DEST)}, {OUT / "072/target"})
+
     def test_no_silent_reuse(self):
         spec = self.spec("Q1")
         for name in ("raw_canvas.png", "raw.png"):
