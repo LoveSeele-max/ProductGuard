@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProductGuard · 暖灰棚拍与浴室窗光</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ef;color:#182e3d;font:15px/1.64 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#132f3b;color:white;padding:16px 4%;font-weight:bold;font-size:21px}main{max-width:1440px;width:94%;margin:auto;padding-bottom:32px}
+nav,aside,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:15px 0}a{color:#086f75;text-decoration:none}
+button,select{font:inherit;background:white;border:1px solid #bbc7cb;border-radius:7px;padding:6px 12px;cursor:pointer;color:#284358}
+button[aria-pressed=true]{background:#046863;color:#fff;border-color:#046863}
+section{border:1px solid #dfe2e0;background:#fff;border-radius:14px;padding:16px;min-width:0}
+#split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#frame{position:relative;max-width:100%;margin:auto;touch-action:pan-y;cursor:ew-resize}#frame img{pointer-events:none}
+img{width:100%;display:block}#right,#line{position:absolute;top:0;height:100%}#line{width:2px;background:white;box-shadow:0 0 5px #102a3b}#right{background:white}
+input{width:100%;accent-color:#046863;margin-top:15px}
+.row{justify-content:space-between;margin:0 0 12px}aside{margin:10px 0}small{color:#556a75}h2{font-size:18px;margin:8px 0}
+figure{margin:0}figcaption{padding:5px 0;font-size:14px;font-weight:550}
+#note{background:#ecf6f2;border-left:3px solid #147267;border-radius:5px;padding:11px}
+#thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#thumbs img{object-fit:contain;aspect-ratio:1;background:#f7f7f6}
+#details h2{margin-top:0}summary{color:#046863;cursor:pointer}
+#multi{margin:16px 0}#multi a,#links a{margin-right:15px}
+@media(max-width:840px){#split{grid-template-columns:1fr}select,button{padding:5px 6px;font-size:13px}#thumbs{grid-template-columns:repeat(2,1fr)}.row{gap:4px}section{padding:10px}}
+</style>
+<header>ProductGuard　暖灰棚拍与浴室窗光</header>
+<main>
+<div id="multi"><a href="studio.png">四件棚拍对照 ↗</a><a href="lighting.png">双光照原生图 ↗</a><a href="restored.png">双光照恢复图 ↗</a><a href="records.csv">成本记录 ↗</a></div>
+<nav></nav>
+<div id="split">
+<section>
+<div class="row"><label>左 <select id="l"></select></label><label>右 <select id="r"></select></label></div>
+<div id="frame"><img id="left" alt="左图"><img id="right" alt="右图"><div id="line"></div></div>
+<input aria-label="图像对比分界" id="range" type="range" min="0" max="100" value="50">
+<small>拖动对照同一画布。点击右侧小图查看原尺寸，未对商品位置做配准。</small>
+</section>
+<section id="details">
+<h2 id="title"></h2><small id="cost"></small><p id="note"></p>
+<div id="thumbs"></div><p id="links"></p>
+<details><summary>实际换景指令</summary><p id="prompt"></p></details>
+</section></div>
+<p>四件棚拍采用历史 SDXL 标准结果。A 为原始解码，B 为同一次采样的核心回贴。008 和 030 单独检查印字恢复，原图框手动指定，成片框自动匹配。030 为额外压力测试。所有结果均为离线回放。</p>
+</main>
+<script>
+const cases=__DATA__,el=id=>document.getElementById(id)
+const names={"079":"薯片袋","040":"跑鞋","103":"手提包","043":"环形陶瓶","008":"圆盒","030":"沐浴露"}
+const scenes={studio:"棚拍",bath:"窗光"}
+const labels={source:"原图",A:"SDXL A",B:"SDXL B",qwen:"Qwen 原生",restored:"印字恢复",patch:"原图标签",before:"生成局部",after:"恢复局部"}
+const notes={"079":"钥匙、价签和货架已移除。右侧封边触及边界，包装小字仍有错误，此例不计为交付成功。","040":"查看后跟轮廓。历史 B 有新增拉环和明显倒影，Qwen 保留了翘起的鞋跟与前掌着地点。","103":"观察两根带子、拉链与金属扣。Qwen 清除了原陈列背景，左侧拉链的透明包覆仍可见。","043":"相邻棕色摆件已去除。Qwen 保留了短瓶颈与环形孔，台面有投影。","008":"手部已移除。注意配料、三行说明和底部网址。对照生成局部和恢复局部，恢复只覆盖圆形标签内部。","030":"单列的半透明瓶身压力测试。只保护正面矩形印字，观察图标下方的小字与品牌。瓶肩、侧边容量和瓶盖不在恢复区。"}
+let key,options
+function split(){const v=el("range").value+"%";el("right").style.clipPath="inset(0 0 0 "+v+")";el("line").style.left=v}
+function update(){el("left").src=el("l").value;el("right").src=el("r").value;split()}
+function move(e){const rect=el("frame").getBoundingClientRect();el("range").value=(e.clientX-rect.left)*100/rect.width;split()}
+el("frame").onpointerdown=e=>{el("frame").setPointerCapture(e.pointerId);move(e)}
+el("frame").onpointermove=e=>{if(el("frame").hasPointerCapture(e.pointerId))move(e)}
+el("range").oninput=split
+function link(url,name){const a=document.createElement("a");a.href=url;a.target="_blank";a.textContent=name;return a}
+function select(k){
+ key=k
+ const v=cases[k],id=v.item,m=v.restore,ok=m?.status==="matched",other=(v.scene==="studio"?"bath":"studio")+"/"+id
+ for(const b of document.querySelector("nav").children)b.setAttribute("aria-pressed",b.dataset.key===k)
+ el("title").textContent=id+" "+names[id]+" · "+scenes[v.scene]
+ el("cost").textContent="Qwen-Image 2.1 · 40 步 · "+v.seconds+" 秒"+(ok?"　局部恢复 "+v.restore.ms+" ms":"")
+ el("prompt").textContent=v.prompt
+ el("note").textContent=(m&&!ok?"匹配未通过，保留原生成图。":notes[id])+(ok?" 掩码外变化 "+m.outside+" 像素。":"")
+ const tags=m?["source","qwen",...(ok?["restored","patch","before","after"]:[])]:["source","A","B","qwen"]
+ el("thumbs").replaceChildren(...tags.map(t=>{
+  const fig=document.createElement("figure"),a=link(k+"/"+t+".png",""),im=new Image(),cap=document.createElement("figcaption")
+  im.src=a.href;im.alt=cap.textContent=labels[t];a.append(im);fig.append(a,cap);return fig
+ }))
+ options=tags.filter(t=>!["patch","before","after"].includes(t)).map(t=>[labels[t],k+"/"+t+".png"])
+ if(cases[other]){
+  const name=scenes[cases[other].scene]
+  options.push([name+"原生",other+"/qwen.png"])
+  if(cases[other].restore.status==="matched")options.push([name+"恢复",other+"/restored.png"])
+ }
+ for(const side of ["l","r"]){el(side).replaceChildren(...options.map(([n,u])=>new Option(n,u)));el(side).onchange=update}
+ el("l").value=k+"/"+(ok?"qwen":"source")+".png"
+ el("r").value=k+"/"+(ok?"restored":"qwen")+".png"
+ el("links").replaceChildren(link(k+"/record.json","原生记录 ↗"))
+ if(ok)el("links").append(link(k+"/mask.png","融合区域 ↗"))
+ el("frame").style.width=id==="043"?"68%":"100%";el("range").value=50;update()
+}
+for(const [k,v] of Object.entries(cases)){const b=document.createElement("button");b.dataset.key=k;b.textContent=names[v.item]+" · "+scenes[v.scene];b.onclick=()=>select(k);document.querySelector("nav").append(b)}
+select("bath/008")
+</script></html>

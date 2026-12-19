@@ -51,9 +51,12 @@ def load_model():
 
 
 def specification(args, image, row):
-    seed = (TRIAL["seeds"] | DEV["extra_seeds"])[args.item]
     key = args.variant
-    prompt = CONFIG["prompt"]
+    if key == "scene":
+        seed, prompt = args.seed, args.prompt
+    else:
+        seed = (TRIAL["seeds"] | DEV["extra_seeds"])[args.item]
+        prompt = CONFIG["prompt"]
     if key in ("T1", "T2", "T3", "D1"):
         keep, remove = TARGET["targets"][args.item]
         prefix = keep + ("" if key == "T1" else "，" + remove) + "。"

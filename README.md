@@ -8,6 +8,8 @@
 
 [008 圆盒印字恢复实验与使用说明](docs/runs/qwen21-label.md) · [局部恢复模块](src/productguard/compositing/label.py)
 
+[暖灰棚拍与浴室窗光 · 圆形及矩形印字恢复](docs/runs/qwen21-scenes.md)
+
 ## 源码学习
 
 [从 072 折叠椅跟读 Qwen-Image 2.1](docs/learning/qwen21-source.md) · [CPU 伴读脚本](scripts/trace_qwen21.py)
