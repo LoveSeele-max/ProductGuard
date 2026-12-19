@@ -54,9 +54,14 @@ def specification(args, image, row):
     seed = (TRIAL["seeds"] | DEV["extra_seeds"])[args.item]
     key = args.variant
     prompt = CONFIG["prompt"]
-    if key in ("T1", "T2"):
+    if key in ("T1", "T2", "T3"):
         keep, remove = TARGET["targets"][args.item]
-        prompt = keep + ("，" + remove if key == "T2" else "") + "。" + prompt
+        prefix = keep + ("" if key == "T1" else "，" + remove) + "。"
+        if key == "T3":
+            if args.item not in TARGET["geometry"]["items"]:
+                raise ValueError("Not in T3 geometry pilot")
+            prefix += TARGET["geometry"]["instruction"]
+        prompt = prefix + prompt
     if key == "target":
         if args.item != "072":
             raise ValueError("Target diagnostic is specific to 072")

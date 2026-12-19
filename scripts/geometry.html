@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProductGuard · T3 构图约束</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16324e;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:#edf2f8}
+header{padding:15px 4%;background:#102b47;color:white;font-size:22px;font-weight:650}
+main{max-width:1440px;margin:auto;padding:0 3% 24px}
+nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:14px 0}
+a{color:#125e9b;text-decoration:none}article{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:25px}
+h2{font-size:19px;margin-bottom:7px}section{background:white;border-radius:10px;padding:12px}
+figure{position:relative;margin:8px 0}img{display:block;width:100%}
+.overlay{display:none;position:absolute;inset:0;pointer-events:none;opacity:.44;background:#f5427e;mask-size:contain;mask-repeat:no-repeat}
+body.mark .overlay{display:block}small{color:#415b76}summary{cursor:pointer}p{margin:7px 0}strong{color:#115990}
+@media(max-width:820px){article{grid-template-columns:1fr}nav{gap:9px}}
+</style>
+<header>ProductGuard　构图约束实验</header>
+<main>
+<p>T3 在 T2 的移除指令后增加一句“保持商品在原图中的位置、大小和拍摄视角，不要重新构图或放大商品。”</p>
+<nav><label><input type="checkbox" id="mask"> 叠加原图商品区域（粉色）</label><a href="#i079">薯片袋</a><a href="#i008">磨砂膏圆盒</a><a href="overview.png">总览 ↗</a><a href="evidence.csv">测量记录 ↗</a></nav>
+<small>点击图片看原尺寸。中心偏移取预测框相对原图框的距离，占图像对角线的百分比。面积变化以原商品掩码为基准。手和倒影可能影响自动分割，请核对掩码与原图。</small>
+<div id="cases"></div></main>
+<script>
+const cases=__DATA__
+document.querySelector("#mask").onchange=e=>document.body.classList.toggle("mark",e.target.checked)
+for(const [id,values] of Object.entries(cases)){
+ const h=document.createElement("h2"),row=document.createElement("article")
+ h.id="i"+id;h.textContent=id+(id==="079"?"　松露薯片袋":"　磨砂膏圆盒")+"　·　种子 "+values.T3.seed
+ document.getElementById("cases").append(h,row)
+ for(const [tag,label] of Object.entries({source:"原图",T2:"T2　点名与移除",T3:"T3　追加构图约束"})){
+  const s=document.createElement("section"),v=values[tag],path=id+"/"+tag
+  s.innerHTML='<b>'+label+'</b><figure><a target="_blank" href="'+path+'.png"><img alt="'+label+'" src="'+path+'.png"></a><div class="overlay" style="mask-mode:luminance;mask-image:url(data:image/png;base64,'+values.mask+')"></div></figure>'
+  if(!v)s.innerHTML+='<a href="'+id+'/P.png">查看原始商品掩码 ↗</a>'
+  else if(v.status==="ok"){
+    s.innerHTML+='<strong>中心偏移 '+v.drift_pct+'%　面积变化 '+(v.area_delta_pct>=0?"+":"")+v.area_delta_pct+'%</strong><p>IoU '+v.iou+'　DINO '+v.cosine_masked+'</p><a href="'+path+'-mask.png">预测掩码 ↗</a>　<a href="'+path+'-pair.png">独立裁图 ↗</a>　<a href="'+path+'.json">推理记录 ↗</a><details><summary>完整提示词</summary><p></p></details>'
+    s.querySelector("details p").textContent=v.prompt
+  }else s.append(v.status)
+  row.append(s)
+ }
+}
+</script></html>

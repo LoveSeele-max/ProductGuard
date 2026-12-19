@@ -2,7 +2,7 @@
 
 输入一张商品照和场景指令，生成广告背景并检查商品结构、文字、位置与接触阴影。v2.2 优先评估 Qwen-Image 2.1 的指令编辑能力，SDXL 标准掩码加回贴保留为对照。两种路径使用独立环境，不共享依赖版本。
 
-[实习项目计划 v2.2](docs/plans/plan-v2.2.md) · [四周任务清单 v2.2](docs/plans/tasks-v2.2.md) · [Qwen-Image 2.1 部署与验证](docs/runs/qwen21.md) · [六件深蓝对照与目标点名](docs/runs/qwen21-dev.md) · [目标选择与 JudgeGate 复核](docs/runs/qwen21-target.md)
+[实习项目计划 v2.2](docs/plans/plan-v2.2.md) · [四周任务清单 v2.2](docs/plans/tasks-v2.2.md) · [Qwen-Image 2.1 部署与验证](docs/runs/qwen21.md) · [六件深蓝对照与目标点名](docs/runs/qwen21-dev.md) · [目标选择与 JudgeGate 复核](docs/runs/qwen21-target.md) · [T3 构图与预算](docs/runs/qwen21-t3.md)
 
 ## 掩码重绘与历史实验
 

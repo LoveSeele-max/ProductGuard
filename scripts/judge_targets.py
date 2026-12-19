@@ -28,8 +28,8 @@ VARIANTS = ("Q1", "T1", "T2", "Q3")
 DINO_ID = "682a720424abdb471550461b8f45314fe6a97b8160bc6bdb27251ca9e85a8c4e"
 
 
-def save_csv(name, rows):
-    with (REPORT / name).open("w", newline="") as f:
+def save_csv(name, rows, report=REPORT):
+    with (report / name).open("w", newline="") as f:
         writer = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
@@ -61,7 +61,10 @@ def measure(p, raw):
                    excluded_px=int((raw & ~q).sum()))
 
 
-def evidence():
+def evidence(geometry=False):
+    report = WORK / "reports" / TARGET["geometry"]["run"] if geometry else REPORT
+    items = TARGET["geometry"]["items"] if geometry else TARGET["targets"]
+    variants = ("T2", "T3") if geometry else VARIANTS
     cfg = json.loads((ROOT / "configs/negative-space.json").read_text())
     weights = WEIGHTS / "rmbg-1.4/model.onnx"
     dino_dir = WEIGHTS / "dinov2-small"
@@ -69,8 +72,8 @@ def evidence():
         raise ValueError("Unexpected JudgeGate weights")
     model, metric = Rmbg(weights), DinoMetric(dino_dir)
     results = []
-    for item in TARGET["targets"]:
-        dest = REPORT / item
+    for item in items:
+        dest = report / item
         dest.mkdir(exist_ok=True, parents=True)
         reference, meta = read_input(item)
         box = json.loads(meta["crop"])
@@ -82,7 +85,7 @@ def evidence():
         p = np.asarray(Image.open(bg).crop(box)) == 0
         source = foreground(p)
         source.mask.save(dest / "P.png")
-        for tag in VARIANTS:
+        for tag in variants:
             folder = location(item, tag)
             rec = json.loads((folder / "record.json").read_text())
             file = folder / "raw.png"
@@ -119,7 +122,7 @@ def evidence():
                 row["status"] = str(e)
             print(item, tag, row["status"], row["iou"], row["cosine_masked"], flush=True)
             results.append(row)
-    save_csv("evidence.csv", results)
+    save_csv("evidence.csv", results, report)
 
 
 def judge():
@@ -168,8 +171,11 @@ def judge():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--judge", action="store_true", help="Use the restored local vLLM after evidence")
-    if parser.parse_args().judge:
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--geometry", action="store_true", help="Measure only T2/T3 in a separate report")
+    mode.add_argument("--judge", action="store_true", help="Use the restored local vLLM after evidence")
+    args = parser.parse_args()
+    if args.judge:
         judge()
     else:
-        evidence()
+        evidence(args.geometry)

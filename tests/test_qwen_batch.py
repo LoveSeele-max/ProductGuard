@@ -60,6 +60,18 @@ class QwenBatchTests(unittest.TestCase):
         self.assertEqual(len(paths), 8)
         self.assertEqual({p for p in paths if not p.is_relative_to(DEST)}, {OUT / "072/target"})
 
+    def test_geometry_is_a_single_insertion(self):
+        from target_qwen21 import TARGET, DEST, location
+
+        for item in ("079", "008"):
+            control = self.spec("T2", item)
+            cue = TARGET["geometry"]["instruction"]
+            expected = control["prompt"].removesuffix(CONFIG["prompt"]) + cue + CONFIG["prompt"]
+            self.assertEqual(self.spec("T3", item), dict(control, variant="T3", prompt=expected))
+            self.assertFalse(location(item, "T3").is_relative_to(DEST))
+        with self.assertRaises(ValueError):
+            self.spec("T3", "043")
+
     def test_no_silent_reuse(self):
         spec = self.spec("Q1")
         for name in ("raw_canvas.png", "raw.png"):
