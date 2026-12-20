@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProductGuard · 跨商品验证</title>
+<style>
+body{margin:26px auto 70px;width:min(95%,1520px);font:16px/1.65 system-ui,sans-serif;color:#182f49;background:#edf2f7}
+small{font-weight:650;letter-spacing:.1em;color:#466782}h1{font-size:clamp(24px,3vw,34px);margin:4px 0 10px}
+p{margin:6px 0 14px}button{font:inherit;cursor:pointer;border:1px solid #afc2d6;border-radius:7px;background:#fff;color:#163451;padding:6px 12px}
+button[aria-pressed=true]{background:#163b60;border-color:#163b60;color:#fff}
+nav,header,.links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+a{color:#164e78;text-underline-offset:4px}.links a{margin-right:12px}
+figure{margin:10px 0;background:white;border-radius:12px;padding:14px}
+img{width:100%;display:block}section{overflow:auto}section img{min-width:750px}
+strong{color:#084f4b}b{color:#984323}
+footer{font-size:14px;color:#425d79}
+</style></head><body>
+<small>PRODUCTGUARD　 /　 QWEN-IMAGE 2.1</small>
+<h1>换一件商品，细节保护还有用吗？</h1>
+<p>每件商品在深蓝展台和暖灰棚拍下各做一组配对。两张成片共用参考图、指令和初始噪声，均为直接解码，未恢复印字。</p>
+<nav id="items" aria-label="商品"></nav>
+<header><button id="navy">深蓝展台</button><button id="studio">暖灰棚拍</button>
+<span id="meta"></span></header>
+<figure>
+<p id="inspect"></p>
+<section><a id="original" target="_blank"><img id="board" alt="参考、无保护、局部细节保护三列对照"></a></section>
+<div id="links" class="links"></div>
+<div><strong id="verdict"></strong>　<span id="note"></span></div>
+</figure>
+<footer>上排为全景，下排为同一固定区域，点击图片看大图。“保护区域”显示采样前手选的范围。判断综合两个场景，侧重商品身份和受光。每件仅一个种子。<a href="samples.csv">采样记录</a></footer>
+<script>
+const data=/*DATA*/;
+const $=s=>document.getElementById(s);
+const keys=Object.keys(data.items).sort((a,b)=>data.items[a].group.localeCompare(data.items[b].group)||a.localeCompare(b));
+let active='031',scene='studio';
+function refresh(){
+ const info=data.items[active], review=data.notes[active], pair=review[scene];
+ $('items').replaceChildren();
+ for(const k of keys){
+  const b=document.createElement('button');b.textContent=k+' '+data.items[k].name;
+  b.setAttribute('aria-pressed',active===k);b.onclick=()=>{active=k;refresh()};$('items').append(b);
+ }
+ for(const s of ['navy','studio']){
+  $(s).setAttribute('aria-pressed',s===scene);$(s).onclick=()=>{scene=s;refresh()};
+ }
+ $('meta').textContent=(info.group==='dev'?'已有开发图':'补充压力样本')+' · 种子 '+info.seed;
+ $('inspect').textContent='观察 '+info.inspect;
+ $('original').href=$('board').src=active+'/'+scene+'.png';
+ $('links').replaceChildren();
+ for(const [label,name] of [['输入画布','source'],['灰底参考','ref'],['保护区域','focus'],['无保护 PNG',scene+'-simple'],['局部细节保护 PNG',scene+'-detail']]){
+  const a=document.createElement('a');a.href=active+'/'+name+'.png';a.target='_blank';a.textContent=label;$('links').append(a);
+ }
+ $('verdict').textContent='两场景综合 · '+review.result;
+ $('verdict').style.color=review.result==='退步'?'#984323':'#084f4b';
+ $('note').textContent=pair.note.replaceAll('A ',pair.order[0]==='simple'?'无保护版 ':'保护版 ').replaceAll('B ',pair.order[1]==='simple'?'无保护版 ':'保护版 ');
+}
+refresh()
+</script></body></html>

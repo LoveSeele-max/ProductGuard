@@ -14,6 +14,8 @@
 
 [局部保真与新光照 · 实验结果](docs/runs/qwen21-relight.md) · [局部去噪](src/productguard/sampling/relight.py) · [印刷面减影](src/productguard/compositing/paper.py)
 
+[六件商品跨品类验证](docs/runs/qwen21-transfer.md) · [固定参数与选区](configs/qwen21-transfer.json) · [配对推理](scripts/run_transfer.py)
+
 ## 运行单次编辑
 
 [Gradio 启动与使用说明](docs/runs/gradio-v1.md) · [应用入口](app/demo.py) · [编辑与印字保护](src/productguard/editor.py)
