@@ -16,6 +16,8 @@
 
 [六件商品跨品类验证](docs/runs/qwen21-transfer.md) · [固定参数与选区](configs/qwen21-transfer.json) · [配对推理](scripts/run_transfer.py)
 
+[空间对齐与自适应保护实验](docs/runs/qwen21-alignment.md) · [中间预测与采样](src/productguard/sampling/alignment.py) · [区域配准](src/productguard/sampling/registration.py)
+
 ## 运行单次编辑
 
 [Gradio 启动与使用说明](docs/runs/gradio-v1.md) · [应用入口](app/demo.py) · [编辑与印字保护](src/productguard/editor.py)
