@@ -1,0 +1,19 @@
+{
+  "run": "qwen21-alignment-v1",
+  "previews": [23, 29],
+  "limits": {
+    "min_peak": 0.27,
+    "min_margin": 0.06,
+    "min_score": 0.40,
+    "max_shift_change": 10.0,
+    "max_scale_change": 0.045,
+    "already_close": 0.84
+  },
+  "cases": [
+    {"key": "031", "scene": "studio", "seed": 2026121831, "modes": ["fixed", "late", "follow", "adaptive"]},
+    {"key": "031", "scene": "navy", "seed": 2026121831, "modes": ["adaptive"]},
+    {"key": "008", "scene": "navy", "seed": 2026121805, "modes": ["adaptive"]},
+    {"key": "118", "scene": "studio", "seed": 2026121918, "modes": ["adaptive"]},
+    {"key": "031", "scene": "studio", "seed": 2026121832, "modes": ["simple", "adaptive"]}
+  ]
+}
