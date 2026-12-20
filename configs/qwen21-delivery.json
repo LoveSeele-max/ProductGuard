@@ -1,0 +1,25 @@
+{
+  "run": "qwen21-delivery-v1",
+  "base": "d3832fb641c46a7386779d877b00981eb36b4595",
+  "dataset": "17c618f809f87091e35533e0c4dacda065448d7d",
+  "model": "Qwen/Qwen-Image-2.1",
+  "revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+  "seed": 2026121805,
+  "dtype": "bfloat16",
+  "settings": {"output_resolution":1024,"num_inference_steps":40,"true_cfg_scale":1,"use_kv_cache":true},
+  "scenes": {
+    "kitchen": "将图中商品放在木质厨房台面上，背景是虚化的绿色植物和厨具，侧面窗户透进温暖的自然光，商品底部有自然的接触阴影。",
+    "navy": "将图中商品的背景换成深蓝色渐变背景，商品放在有轻微倒影的亮面深蓝色展台上，右侧有冷色轮廓光。"
+  },
+  "selection": "holdout",
+  "products": 16,
+  "frozen": {
+    "configs/finegrain_selection.csv": "22a866f1c9cb0f756a5a811e74298a8df1b5960f35fcffd3b1a8bb35fa83153f",
+    "src/productguard/editor.py": "3f61470c278a23c018f9e664698d19f788309b8aae8ceffd696786fc09492284",
+    "scripts/run_qwen21.py": "0f0e0272259b64434a29b5027b4eff0605e572cf7c205b11f281a31012b2021c",
+    "configs/qwen21.json": "da0a6585d29db9dc153f39f23d9722c31570095a221fca610715040c24649235",
+    "configs/models.lock.json": "ad1aa2909c792b516ea0afeec16c8fe02ef162dec31fa3e9f42bee15b525063c",
+    "app/worker.py": "f7bbe5361590f15636de63efd43a40a9e25072a1cadcc7efed4fbdafd0bb779b",
+    "app/demo.py": "4e1d4f922ff6162bf5399c03e39e4942e9d997a56d168354a129b30371d9bc5d"
+  }
+}
