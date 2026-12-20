@@ -1,14 +1,20 @@
-# ProductGuard
+# ProductGuard · 商品图像编辑
 
-**[当前主线与交付路线](docs/plans/roadmap.md)**　Qwen-Image 2.1 源码学习 → 可控图像编辑算法研发 → 商品广告生成应用交付。
+基于 Qwen-Image 2.1 与 Diffusers 的本地研究原型。上传商品照片，指定要保留的商品和广告场景，一次生成一张图。对近正视、浅底深字的包装，可手选原图标签，自动定位到成片并随新光色融合。匹配有歧义时保留原生结果。
 
-输入商品照片、目标商品与中文场景描述，生成保留商品身份和关键细节的广告图。允许合理重新构图。SDXL 保留为历史算法对照，JudgeGate 用于辅助诊断，推理优化暂缓。
+[技术复盘与算法取舍](docs/learning/editing-retrospective.md) · [单次推理源码导读](docs/learning/qwen21-source.md) · [应用说明](docs/runs/gradio-v1.md) · [主线与交付路线](docs/plans/roadmap.md)
+
+| 可以直接查看的实现 | 对应证据 |
+|---|---|
+| [照片预处理与目标指定](src/productguard/editor.py) → [Qwen 推理](scripts/run_qwen21.py) | [四件困难商品的指令对照](docs/runs/qwen21-target.md) |
+| [多尺度印字配准与局部融合](src/productguard/compositing/label.py) · 应用可选 | [两款商品、两种光照](docs/runs/qwen21-scenes.md)，4 次恢复均未修改融合掩码外的像素 |
+| [局部去噪修正](src/productguard/sampling/relight.py) → [中间预测配准](src/productguard/sampling/alignment.py) · 仅研究 | [六件跨商品验证](docs/runs/qwen21-transfer.md)和[重影消融](docs/runs/qwen21-alignment.md)未显示稳定收益，默认关闭 |
 
 ## 当前交付 · v1
 
 [冻结方案](docs/runs/qwen21-delivery-protocol.md) · [32 张留出成片的逐项结果](docs/runs/qwen21-delivery.md) · [面试复盘](docs/learning/delivery-interview.md) · [应用说明](docs/runs/gradio-v1.md)
 
-默认使用原图单次换景，支持可选的印字恢复。16 件商品各两个场景，32 张全部生成，16 张通过本轮目视检查。主要失败是缺少合理支撑、可读文字损坏和指定物体残留。单种子，未做独立人工盲评。自适应去噪保护已暂停。
+默认使用原图单次换景，支持可选的印字恢复。本次验证仅运行原生单次流程，未启用印字恢复。16 件商品各两个场景，32 张全部生成，16 张通过本轮目视检查。主要失败是缺少合理支撑、可读文字损坏和指定物体残留。单种子，未做独立人工盲评。自适应去噪保护已暂停。
 
 在已按[部署说明](docs/runs/qwen21.md)准备本地权重和推理环境，且按[界面说明](docs/runs/gradio-v1.md)安装独立 Gradio 环境后，从仓库根目录启动。默认只监听本机，普通模式不切换现有服务。
 
@@ -17,6 +23,18 @@ CUDA_VISIBLE_DEVICES=1 bash app/start.sh
 ```
 
 远程部署可从本机运行 `ssh -N -L 127.0.0.1:7860:127.0.0.1:7860 lab-gpu`，再打开 [Gradio](http://127.0.0.1:7860/)。先试清晰单品。如有多件商品，分别填写目标和待移除物体。下载前放大检查商标、规格和接触位置。模型权重、原始照片、成片和录屏均留在本地研究环境。
+
+## 不下载模型，先验证印字恢复
+
+使用 Python 3.11 的独立环境，在仓库根目录运行以下命令。测试以合成标签检查平移、尺度变化、重复候选拒绝、融合区域外像素与透明通道保持。共 8 项，包含两项场景请求配置检查。无需 GPU、商品照片或模型权重。
+
+```bash
+python -m pip install numpy==2.4.6 Pillow==13.0.0
+python -m unittest discover -s tests -p "test_label.py" -v
+python -m unittest discover -s tests -p "test_scenes.py" -v
+```
+
+完整测试中的 [Finegrain 集成检查](tests/test_finegrain.py)还需要本地数据与抽取清单，准备步骤见下文。图像模型、界面和历史实验使用独立环境。
 
 ## 研发与证据索引
 
@@ -48,9 +66,9 @@ CUDA_VISIBLE_DEVICES=1 bash app/start.sh
 
 [SDXL development results](docs/runs/sdxl-dev.md) · [Candidate configuration](configs/sdxl-candidate.json)
 
-## 数据和环境
+## 数据准备、完整测试与历史实验环境
 
-使用 Python 3.11，在仓库根目录运行。代码和 productguard-workspace 是同级目录。数据、权重和生成图均在工作区，仓库只保留代码、配置和实验记录。
+以下命令用于数据和历史重绘实验。Qwen 主线使用[独立推理依赖](requirements-qwen21.txt)和[部署流程](docs/runs/qwen21.md)。使用 Python 3.11，在仓库根目录运行。代码和 productguard-workspace 是同级目录。数据、权重和生成图均在工作区，仓库只保留代码、配置和实验记录。
 
 ```bash
 conda create -n productguard python=3.11 pip -y
@@ -74,13 +92,13 @@ python scripts/prepare_models.py sdxl --download
 python scripts/check_inpaint.py --load sdxl
 ```
 
-## 统一输入与掩码
+## 历史重绘实验的输入与掩码
 
 运行 `python scripts/prepare_trial.py`。命令只读取开发集，输出到工作区 outputs/trial-v1/inputs。每件商品有 regions.png 诊断图和无损图层。geometry.csv 记录补边裁回坐标、固定 8/16/24 px 及局部调整后的核心占比。修改冻结配置时请切换 run 名称。
 
 长边 1024，短边居中补至 16 的倍数，奇数余量放在右侧或下方。P 白色为商品，标准重绘掩码 M 为其反相，补边允许重绘。为减轻细部消失，局部带宽取 16 px 与 33×33 邻域最大内距的 65% 中的较小值。这是预设启发式，未在留出集调参。内部距离大于带宽的位置构成核心 K，B 图核心逐像素回贴原图，边带按内距除以局部带宽羽化，外部沿用 A。预览图为 8 位，计算使用浮点权重。M_open 与 weight 仅用于诊断，原生基线使用 M，不注入参考。
 
-## 开发集原生基线
+## 历史重绘实验的开发集基线
 
 完成输入准备和权重校验后，在一张空闲显卡上运行。模型仅从本地读取。
 
