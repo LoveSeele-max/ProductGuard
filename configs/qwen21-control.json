@@ -1,0 +1,8 @@
+{
+  "run": "qwen21-control-v1",
+  "items": ["008", "079"],
+  "scenes": ["studio", "navy"],
+  "methods": ["both", "vae", "flow"],
+  "layout": {"long_edge": 0.80, "max_scale": 1.5, "center_y": 0.53, "gray": 180},
+  "flow": {"gain": 0.32, "window": [0.07, 0.24, 0.85, 1.0]}
+}

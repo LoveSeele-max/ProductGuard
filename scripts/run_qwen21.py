@@ -41,11 +41,11 @@ def read_input(key):
     return image, row
 
 
-def load_model():
+def load_model(pipeline_cls=None):
     from diffusers import QwenImage21Pipeline
     import torch
 
-    return QwenImage21Pipeline.from_pretrained(
+    return (pipeline_cls or QwenImage21Pipeline).from_pretrained(
         str(WEIGHTS), local_files_only=True, dtype=torch.bfloat16
     )
 
@@ -101,12 +101,16 @@ def specification(args, image, row):
     )
 
 
-def run(args, image, row, out, pipe=None):
+def run(args, image, row, out, pipe=None, *, control=None):
     import torch
 
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise RuntimeError("A BF16 GPU is required")
     record = specification(args, image, row)
+    if control is not None:
+        if args.variant != "scene" or args.plate:
+            raise ValueError("Subject control needs a single scene input")
+        record.update(control=control.meta, trace={})
     conditions = [image]
     if args.plate:
         with Image.open(args.plate) as plate:
@@ -133,7 +137,16 @@ def run(args, image, row, out, pipe=None):
         torch.cuda.reset_peak_memory_stats()
         if first:
             start = time.perf_counter()
-            pipe = load_model()
+            if control is None:
+                pipe = load_model()
+            else:
+                from diffusers import QwenImage21Pipeline
+                from productguard.sampling.qwen21 import SubjectMixin
+
+                class SubjectPipeline(SubjectMixin, QwenImage21Pipeline):
+                    pass
+
+                pipe = load_model(SubjectPipeline)
             if args.offload:
                 pipe.enable_model_cpu_offload()
             else:
@@ -149,10 +162,12 @@ def run(args, image, row, out, pipe=None):
 
         generator = torch.Generator("cuda").manual_seed(record["seed"])
         start = time.perf_counter()
-        edited = pipe(
+        invoke = pipe if control is None else pipe.controlled
+        extra = {} if control is None else dict(control=control, trace=record["trace"])
+        edited = invoke(
             image=conditions if len(conditions) > 1 else image,
             prompt=record["prompt"], generator=generator, width=image.width, height=image.height,
-            callback_on_step_end=count_step, **record["config"],
+            callback_on_step_end=count_step, **extra, **record["config"],
         ).images[0]
         torch.cuda.synchronize()
         record.update(

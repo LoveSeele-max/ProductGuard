@@ -1,0 +1,178 @@
+{
+  "navy/008/ink": {
+    "applied": true,
+    "score": 0.922120988368988,
+    "shift": [
+      0,
+      -1
+    ],
+    "pixels": 35860,
+    "cpu_ms": 343.2,
+    "changed": 28837,
+    "sha256": "cc7c03037c84a32159c5ee053e5589dd9318280a38f4128ecbeb76cd06ada7d5"
+  },
+  "navy/008/simple-ink": {
+    "applied": true,
+    "score": 0.9281330704689026,
+    "shift": [
+      0,
+      -1
+    ],
+    "pixels": 35447,
+    "cpu_ms": 341.55,
+    "changed": 28634,
+    "sha256": "af1b537f647145c9c4063e6814ba1206cdb94fcafbc3901d279095051fdb7830"
+  },
+  "navy/008/tint": {
+    "sample_box": [
+      383,
+      529,
+      402,
+      548
+    ],
+    "sample_rgb": {
+      "reference": [
+        175.1,
+        186.8,
+        192.7
+      ],
+      "simple": [
+        151.6,
+        175.2,
+        200.7
+      ],
+      "vae": [
+        159.1,
+        178.1,
+        198.7
+      ],
+      "flow": [
+        174.4,
+        186.3,
+        193.1
+      ],
+      "ink": [
+        159.1,
+        178.1,
+        198.7
+      ],
+      "simple-ink": [
+        151.6,
+        175.2,
+        200.7
+      ]
+    }
+  },
+  "studio/008/ink": {
+    "applied": true,
+    "score": 0.9215928316116333,
+    "shift": [
+      0,
+      -2
+    ],
+    "pixels": 35539,
+    "cpu_ms": 342.13,
+    "changed": 28502,
+    "sha256": "8104cd446b31652f2cc50e990da7781658739269363cb31f2364dc9a7fc0990c"
+  },
+  "studio/008/simple-ink": {
+    "applied": true,
+    "score": 0.9208873510360718,
+    "shift": [
+      0,
+      -2
+    ],
+    "pixels": 35464,
+    "cpu_ms": 341.54,
+    "changed": 28493,
+    "sha256": "5335383543c64d87d7919659e335c5de3c1c7761f57ceca0823022f7f29471de"
+  },
+  "studio/008/tint": {
+    "sample_box": [
+      383,
+      529,
+      402,
+      548
+    ],
+    "sample_rgb": {
+      "reference": [
+        175.1,
+        186.8,
+        192.7
+      ],
+      "simple": [
+        175.1,
+        184.3,
+        190.1
+      ],
+      "vae": [
+        175.8,
+        184.8,
+        190.8
+      ],
+      "flow": [
+        175.1,
+        186.6,
+        192.9
+      ],
+      "ink": [
+        175.8,
+        184.8,
+        190.8
+      ],
+      "simple-ink": [
+        175.1,
+        184.3,
+        190.1
+      ]
+    }
+  },
+  "navy/079/ink": {
+    "applied": true,
+    "score": 0.8718309998512268,
+    "shift": [
+      1,
+      0
+    ],
+    "pixels": 12646,
+    "cpu_ms": 184.2,
+    "changed": 10508,
+    "sha256": "6cc0f53415c1131ec07d6ff07ff7eb135f62c9bb1fa8bcd0f9165e7caf5dad8c"
+  },
+  "navy/079/simple-ink": {
+    "applied": true,
+    "score": 0.8899582028388977,
+    "shift": [
+      0,
+      0
+    ],
+    "pixels": 12618,
+    "cpu_ms": 183.87,
+    "changed": 10523,
+    "sha256": "fbea98559e109f84cfee9790fac1d7973a452c89c77eebd6824d8502d1149a9d"
+  },
+  "studio/079/ink": {
+    "applied": true,
+    "score": 0.7811981439590454,
+    "shift": [
+      1,
+      2
+    ],
+    "pixels": 12782,
+    "cpu_ms": 185.37,
+    "changed": 10730,
+    "sha256": "b2670ac719132abc490f9e61f5635cb042122bbd46b397162c0007f68e096696"
+  },
+  "studio/079/simple-ink": {
+    "applied": true,
+    "score": 0.863511323928833,
+    "shift": [
+      1,
+      0
+    ],
+    "pixels": 12679,
+    "cpu_ms": 184.98,
+    "changed": 10575,
+    "sha256": "0aa126740796fc1556692ee18c1a17e97bf0d1078e8a34ebaf24d0f4253b3604"
+  }
+}
