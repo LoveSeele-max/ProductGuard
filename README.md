@@ -4,6 +4,22 @@
 
 输入商品照片、目标商品与中文场景描述，生成保留商品身份和关键细节的广告图。允许合理重新构图。SDXL 保留为历史算法对照，JudgeGate 用于辅助诊断，推理优化暂缓。
 
+## 当前交付 · v1
+
+[冻结方案](docs/runs/qwen21-delivery-protocol.md) · [32 张留出成片的逐项结果](docs/runs/qwen21-delivery.md) · [面试复盘](docs/learning/delivery-interview.md) · [应用说明](docs/runs/gradio-v1.md)
+
+默认使用原图单次换景，支持可选的印字恢复。16 件商品各两个场景，32 张全部生成，16 张通过本轮目视检查。主要失败是缺少合理支撑、可读文字损坏和指定物体残留。单种子，未做独立人工盲评。自适应去噪保护已暂停。
+
+在已按[部署说明](docs/runs/qwen21.md)准备本地权重和推理环境，且按[界面说明](docs/runs/gradio-v1.md)安装独立 Gradio 环境后，从仓库根目录启动。默认只监听本机，普通模式不切换现有服务。
+
+```bash
+CUDA_VISIBLE_DEVICES=1 bash app/start.sh
+```
+
+远程部署可从本机运行 `ssh -N -L 127.0.0.1:7860:127.0.0.1:7860 lab-gpu`，再打开 [Gradio](http://127.0.0.1:7860/)。先试清晰单品。如有多件商品，分别填写目标和待移除物体。下载前放大检查商标、规格和接触位置。模型权重、原始照片、成片和录屏均留在本地研究环境。
+
+## 研发与证据索引
+
 [实习项目计划 v2.2](docs/plans/plan-v2.2.md) · [四周任务清单 v2.2](docs/plans/tasks-v2.2.md) · [Qwen-Image 2.1 部署与验证](docs/runs/qwen21.md) · [六件深蓝对照与目标点名](docs/runs/qwen21-dev.md) · [目标选择与 JudgeGate 复核](docs/runs/qwen21-target.md) · [T3 构图与预算](docs/runs/qwen21-t3.md)
 
 [008 圆盒印字恢复实验与使用说明](docs/runs/qwen21-label.md) · [局部恢复模块](src/productguard/compositing/label.py)
