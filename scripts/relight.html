@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProductGuard · 细节与光照</title>
+<style>
+body{margin:28px auto;width:min(94%,1450px);background:#f1f4f8;color:#152d44;font:16px/1.65 system-ui,sans-serif}
+h1{font-size:clamp(22px,3vw,34px);margin:8px 0}p{margin:8px 0 16px}small{color:#356285;letter-spacing:.12em}
+button,select,a{font:inherit;color:#144467}button,select{border:1px solid #b8c6d4;border-radius:6px;padding:6px 10px;background:white;cursor:pointer}
+button[aria-pressed=true]{background:#173e65;color:white}nav,header{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+img{display:block;width:100%;height:auto}section{background:white;padding:1.3%;border-radius:12px;margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}select{width:100%;margin-bottom:8px}a{overflow-wrap:anywhere}
+#links a{margin-right:18px;display:inline-block}summary{cursor:pointer}h2{font-size:20px;margin:6px 0 10px}
+</style></head><body>
+<small>PRODUCTGUARD　/　QWEN-IMAGE 2.1　/　01</small>
+<h1>保留印刷细节，让商品重新受光</h1>
+<p>两件开发商品 · 同件同种子 · 40 步 · 每组一张。上排看构图和投影，下排看同一位置的原尺寸局部。点击拼图可放大。</p>
+<nav id="cases" aria-label="商品和场景"></nav>
+<section><header id="sets"></header>
+<a id="sheet" target="_blank"><img id="board" alt="四种处理对照"></a>
+<p id="note"></p></section>
+<section><h2>同图放大对照</h2><p>左右可独立切换。名称含“印字恢复”的图使用原图笔画做过局部合成。点击图片打开原始 PNG。</p>
+<div class="pair"><div><select id="left" aria-label="左图"></select><a target="_blank"><img alt="左图"></a></div>
+<div><select id="right" aria-label="右图"></select><a target="_blank"><img alt="右图"></a></div></div>
+<details><summary>查看选区、恢复掩码与原始结果</summary><p id="links"></p></details>
+</section><p><a href="samples.csv">采样记录</a>　<a href="recovery.json">印字合成记录</a></p>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const titles={sampling:'去噪范围与方式',shadow:'旧阴影对照',result:'生成与印字恢复'};
+const notes={sampling:'四张均为模型直接解码。整件与局部使用相同约束方式，最后一列仅保留相对邻域的细节差异。',
+ shadow:'看薯片袋上方英文下沿。后两列在参考图上先减弱旧阴影，再运行同一场景指令。四张均未做印字恢复。',
+ result:'从左到右为灰底参考、无保护、候选采样、同一张候选图恢复印字。圆盒看小字和右侧金属反光，包装袋看折痕与长方形旧阴影。'};
+function choose(id,options,active,callback){
+ const root=$(id);root.replaceChildren();
+ for(const [value,label] of options){
+  const b=document.createElement('button'); b.textContent=label;b.setAttribute('aria-pressed',value===active);
+  b.onclick=()=>callback(value);root.append(b);
+ }
+}
+function show(i,mode){
+ const c=data.cases[i],url=key=>c.path+'/'+key+'.png';
+ const view=c.sets.includes(mode)?mode:'sampling';
+ choose('cases',data.cases.map((c,j)=>[j,(c.path.endsWith('008')?'圆盒':'薯片袋')+' · '+(c.path.startsWith('navy')?'深蓝':'暖灰')]),i,j=>show(j,view));
+ choose('sets',c.sets.map(s=>[s,titles[s]]),view,k=>show(i,k));
+ $('sheet').href=$('board').src=url(view); $('note').textContent=notes[view];
+ for(const side of ['left','right']){
+  const s=$(side),a=s.nextElementSibling;s.replaceChildren();
+  for(const k of c.keys) s.add(new Option(data.labels[k],k));
+  s.value=side==='left'?(view==='result'?c.proposal:'simple'):(view==='result'?c.proposal+'_ink':view==='shadow'?'lift_detail':'detail');
+  s.onchange=()=>{a.href=a.firstElementChild.src=url(s.value)};s.onchange();
+ }
+ $('links').replaceChildren();
+ function link(k,label){const a=document.createElement('a');a.href=url(k);a.textContent=label;a.target='_blank';$('links').append(a)}
+ for(const k of c.keys){
+  link(k,data.labels[k]);
+  if(data.fits[c.path+'/'+k]?.applied)link(k+'_mask',data.labels[k]+'作用范围');
+ }
+}
+show(0,'sampling');
+</script></body></html>

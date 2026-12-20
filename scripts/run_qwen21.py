@@ -118,6 +118,8 @@ def run(args, image, row, out, pipe=None, *, control=None):
     if args.variant == "D1":
         conditions.append(image.crop(record["detail_box"]))
     first = pipe is None
+    if control is not None and not first and not isinstance(pipe, getattr(control, "pipeline_mixin", object)):
+        raise ValueError("Incompatible pipeline for this control")
     record.update(
         started_at=datetime.now(timezone.utc).isoformat(),
         gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
@@ -143,7 +145,9 @@ def run(args, image, row, out, pipe=None, *, control=None):
                 from diffusers import QwenImage21Pipeline
                 from productguard.sampling.qwen21 import SubjectMixin
 
-                class SubjectPipeline(SubjectMixin, QwenImage21Pipeline):
+                mixin = getattr(control, "pipeline_mixin", SubjectMixin)
+
+                class SubjectPipeline(mixin, QwenImage21Pipeline):
                     pass
 
                 pipe = load_model(SubjectPipeline)

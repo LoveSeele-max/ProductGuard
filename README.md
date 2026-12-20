@@ -12,6 +12,8 @@
 
 [图像条件、去噪与印字恢复对照](docs/runs/qwen21-control.md) · [Qwen 采样控制](src/productguard/sampling/qwen21.py) · [笔画恢复](src/productguard/compositing/print_detail.py)
 
+[局部保真与新光照 · 实验结果](docs/runs/qwen21-relight.md) · [局部去噪](src/productguard/sampling/relight.py) · [印刷面减影](src/productguard/compositing/paper.py)
+
 ## 运行单次编辑
 
 [Gradio 启动与使用说明](docs/runs/gradio-v1.md) · [应用入口](app/demo.py) · [编辑与印字保护](src/productguard/editor.py)
