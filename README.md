@@ -10,6 +10,10 @@
 
 [暖灰棚拍与浴室窗光 · 圆形及矩形印字恢复](docs/runs/qwen21-scenes.md)
 
+## 运行单次编辑
+
+[Gradio 启动与使用说明](docs/runs/gradio-v1.md) · [应用入口](app/demo.py) · [编辑与印字保护](src/productguard/editor.py)
+
 ## 源码学习
 
 [从 072 折叠椅跟读 Qwen-Image 2.1](docs/learning/qwen21-source.md) · [CPU 伴读脚本](scripts/trace_qwen21.py)
