@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>ProductGuard ｜ 商品换景与印字保护</title>
+@@theme@@
+</head>
+<body class="pg pg-home">
+@@nav@@
+<main id="pg-main">
+  <section class="cover pg-wrap">
+    <div class="intro">
+      <h1>同一件商品，<br>换一种光。</h1>
+      <p>用 Qwen-Image 2.1 给商品换景。<br class="wide">从玻璃瓶的反光到包装上的小字，<br class="wide">对照原图，看看哪些细节留了下来。</p>
+      <div class="hero-links">
+        <a class="pill" data-movie href="交付演示-v1/ProductGuard-90秒演示.mp4">@@i:play@@观看 90 秒演示</a>
+        <a class="text-link" href="成片图库/index.html">浏览图库@@i:arrow@@</a>
+      </div>
+    </div>
+    <div class="showcase" aria-label="香水瓶的原图和换景成片">
+      <div class="pair-frame" id="duo" data-album>
+        <button type="button" class="photo-key fixed" data-view="115 香水瓶 · 原始照片" aria-label="放大香水瓶原始照片">
+          <img src="交付演示-v1/115.png" alt="暖色光线下的透明玻璃香水瓶原照" width="768" height="1176" fetchpriority="high">
+          <span class="pg-photo-label">原图</span><span class="pg-zoom">@@i:expand@@</span>
+        </button>
+        <button type="button" class="photo-key fixed" data-view="115 香水瓶 · 深蓝展台" aria-label="放大香水瓶换景成片">
+          <img src="交付演示-v1/115-原生换景.png" alt="玻璃瓶在深蓝展台上，侧边泛出冷色轮廓光" width="669" height="1024" fetchpriority="high">
+          <span class="pg-photo-label">换景后</span><span class="pg-zoom">@@i:expand@@</span>
+        </button>
+      </div>
+      <div id="one" class="solo-frame" hidden>
+        <div id="bottle-compare" class="pg-split" data-split>
+          <img src="交付演示-v1/demo115-preview.png" alt="按工作尺寸缩放的香水原图" draggable="false">
+          <img src="交付演示-v1/115-原生换景.png" alt="香水的深蓝展台成片" draggable="false">
+          <span class="pg-photo-label">原图</span><span class="pg-photo-label right">换景后</span>
+          <span class="pg-rail"><span class="pg-knob">@@i:swipe@@</span></span>
+          <input type="range" min="0" max="100" value="46" aria-label="调节原图和换景图的可见比例">
+        </div>
+        <div id="loupe" data-part="label">
+          <div role="group" aria-label="选择香水瓶放大区域" class="magnify-tabs">
+            <button type="button" data-part="cap" aria-pressed="false">瓶盖</button>
+            <button type="button" data-part="label" aria-pressed="true">标签</button>
+            <button type="button" data-part="base" aria-pressed="false">瓶底</button>
+          </div>
+          <div class="magnify-window before">
+            <img src="交付演示-v1/demo115-preview.png" alt="原图的标签局部">
+            <span>原图</span>
+          </div>
+          <div class="magnify-window after">
+            <img src="交付演示-v1/115-原生换景.png" alt="换景后的标签局部">
+            <span>换景后</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="feature-caption"><b>玻璃香水瓶</b><span>自然暖光<span class="into">@@i:arrow@@</span>深蓝展台</span></div>
+        <div class="pg-dial" role="group" aria-label="香水对照方式" id="mode">
+          <button type="button" aria-pressed="true" aria-controls="duo">@@i:pair@@并排</button>
+          <button type="button" aria-pressed="false" aria-controls="one" title="滑动比较并放大瓶盖、标签和瓶底">@@i:slide@@细节对比</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="collection">
+    <div class="pg-wrap">
+      <div class="pg-title-line">
+        <h2>同一张原照，两种布景</h2>
+        <div id="lighting" class="pg-dial" role="group" aria-label="切换四张样片的布景">
+          <button type="button" data-light="kitchen" aria-pressed="true">木质厨房</button>
+          <button type="button" data-light="navy" aria-pressed="false">深蓝展台</button>
+          <button type="button" data-light="source" aria-pressed="false">原图</button>
+        </div>
+      </div>
+      <div class="contact">
+        @@prints@@
+      </div>
+      <div class="context">
+        <p>16 件留出商品，每件换两次场景。每个场景只生成一张，不重抽。</p>
+        <a class="text-link" href="成片图库/index.html">查看全部 32 张成片@@i:arrow@@</a>
+      </div>
+    </div>
+  </section>
+  <section class="detail">
+    <div class="detail-layout pg-wrap">
+      <div class="print-image">
+        <div id="ink-compare" class="pg-split" data-split>
+          <img loading="lazy" src="ProductGuard课程/assets/01/008/T2-before.png" alt="原生换景后的小字出现变形" draggable="false">
+          <img loading="lazy" src="ProductGuard课程/assets/01/008/T2-after.png" alt="按原图标签局部恢复后的字形" draggable="false">
+          <span class="pg-photo-label">原生换景</span><span class="pg-photo-label right">恢复后</span>
+          <span class="pg-rail"><span class="pg-knob">@@i:swipe@@</span></span>
+          <input type="range" min="0" max="100" value="48" aria-label="拖动比较标签恢复前后">
+        </div>
+        <div class="pg-percent">
+          <button data-for="ink-compare" data-compare-value="100">只看原生</button>
+          <button data-for="ink-compare" data-compare-value="50">左右对照</button>
+          <button data-for="ink-compare" data-compare-value="0">只看恢复</button>
+        </div>
+      </div>
+      <div class="detail-copy">
+        <h2>看清包装上的<br>三行小字</h2>
+        <p>磨砂膏盒换上了蓝色轮廓光，使用说明却变了形。手动框选原图标签后，程序在成片上寻找对应位置，让原有字样适应新的光色。</p>
+        <p>只处理清晰、近正面的浅底深字标签。匹配不可靠时保留原生图。</p>
+        <a class="text-link" href="交付演示-v1/看图复盘.html#label">查看印字恢复案例@@i:arrow@@</a>
+      </div>
+    </div>
+  </section>
+  <section class="explore pg-wrap">
+    <h2>从成片读到源码</h2>
+    <div class="explore-list">
+      <a href="交付演示-v1/看图复盘.html#alignment">
+        <img src="ProductGuard课程/assets/11/main/fixed.png" loading="lazy" alt="罐身出现重影的面霜">
+        <div><h3>为什么多印了一行商标？</h3><p>比较五种处理方式，定位位置偏移带来的重影。</p></div>@@i:next@@
+      </a>
+      <a href="成片图库/index.html#081">
+        <img src="成片图库/081/kitchen.png" loading="lazy" alt="陶杯口的价签">
+        <div><h3>选对了杯子，为什么还没通过？</h3><p>核对价签、产地和杯身纹样，再看两个场景的复核记录。</p></div>@@i:next@@
+      </a>
+      <a href="ProductGuard课程/00-课程目录.html">
+        <img src="ProductGuard课程/assets/01/072/target/raw.png" alt="深蓝展台上的折叠椅" loading="lazy">
+        <div><h3>从一把折叠椅开始</h3><p>跟读 12 课，沿着一次真实的换景请求走进模型内部。</p></div>@@i:next@@
+      </a>
+    </div>
+  </section>
+</main>
+@@footer@@
+@@common@@
+<script>
+(() => {
+ const duo=document.getElementById('duo'),one=document.getElementById('one');
+ const modes=[...document.querySelectorAll('#mode button')];
+ modes.forEach((btn,i)=>btn.addEventListener('click',()=>{
+   modes.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   duo.hidden=!!i;one.hidden=!i;PG.reveal(i?one:duo);
+ }));
+ const loupe=document.getElementById('loupe');
+ const parts=[...loupe.querySelectorAll('.magnify-tabs button')];
+ parts.forEach(btn=>btn.addEventListener('click',()=>{
+   loupe.dataset.part=btn.dataset.part;
+   parts.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   loupe.querySelectorAll('img').forEach((img,i)=>{
+     img.alt=(i?'换景后的':'原图的')+btn.textContent+'局部';PG.reveal(img.parentElement);
+   });
+ }));
+ const covers={};
+ const lamps=[...document.querySelectorAll('#lighting button')];
+ lamps.forEach(btn=>btn.addEventListener('click',()=>{
+   const light=btn.dataset.light;
+   lamps.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   document.querySelectorAll('.contact a').forEach(link=>{
+     const pic=link.querySelector('img');
+     pic.src=covers[link.dataset.id]?.[light]||'成片图库/'+link.dataset.id+'/'+light+'.png';
+     pic.alt=link.dataset.name+'，'+btn.textContent;
+     PG.reveal(pic);
+   })
+ }));
+})();
+</script>
+</body></html>

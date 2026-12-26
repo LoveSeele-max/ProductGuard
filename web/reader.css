@@ -1,0 +1,34 @@
+:root{--pg-max:1420px;--pg-margin:clamp(22px,4.2vw,78px)}
+body{margin:0;background:#fff;color:#1b2a41;font:17px/1.94 var(--pg-type);overflow-wrap:anywhere}
+.pg-top{border-bottom:1px solid var(--pg-line)}
+.pg-top a{text-decoration:none}.pg-top a.pg-brand{font-weight:740}.pg-top button.pg-menu{background:none;color:var(--pg-ink)}
+body>header{background:#f0f4fc;color:var(--pg-ink);font-size:16px;font-weight:620;line-height:1.6;padding:16px var(--pg-pad);flex-wrap:wrap;gap:10px}
+body>header span{color:#435979;font-weight:500}
+body .wrap{margin:32px auto;width:calc(100% - 2 * var(--pg-margin));max-width:1340px;padding:0;grid-template-columns:minmax(222px,290px) minmax(0,880px);justify-content:center;gap:5.5%}
+body .wrap nav,body .wrap main{border:0;background:white;box-shadow:none;padding:0}
+body .wrap nav{padding:12px 0;top:12px;scrollbar-width:thin}
+body .wrap nav a{font-size:14px;line-height:1.65;padding:10px 12px;background:transparent;color:#475977;border:0;border-radius:8px}
+body .wrap nav a:is(:hover,.on){background:var(--pg-pale);color:var(--pg-deep)}
+body main :is(h1,h2,h3){font-family:var(--pg-title);letter-spacing:-.015em;color:var(--pg-ink);line-height:1.45}
+body main h1{font-size:clamp(28px,3.2vw,43px);margin:5px 0 22px}
+body main h2{margin-top:42px;padding-top:28px;font-size:clamp(23px,2.2vw,30px)}
+body main a{color:var(--pg-accent);text-underline-offset:4px}
+body main img{border-radius:11px}
+body main pre{background:#101b2d;color:#f0f5ff;border-radius:10px;font-size:14px;line-height:1.8}
+body main blockquote{border:0;border-radius:12px;background:#eff4fd;color:#173361;padding:12px 18px}
+body main td,body main th{border-color:var(--pg-line);font-size:15px}
+body main th{background:#ecf2fb;color:var(--pg-ink)}
+:focus-visible{outline:3px solid #195ee0;outline-offset:2px}
+@media(max-width:920px){
+ body .wrap{display:block;margin-top:15px}
+ body .wrap nav{position:static;max-height:240px;background:var(--pg-wash);padding:12px;border-radius:12px;overflow:auto}
+ body .wrap main{padding-top:25px}
+ body{font-size:16px}
+}
+body .wrap nav b{color:#495e76}
+body .wrap main a{ text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#a7bbeb }
+body .wrap main a:hover{text-decoration-color:currentColor}
+body .wrap main h1{text-wrap:balance}
+body .wrap main :is(table,pre){scrollbar-color:#657895 transparent}
+body .wrap nav a:focus-visible{outline-offset:-3px}
+@media(max-width:720px){body .wrap main td,body .wrap main th{font-size:14px}}

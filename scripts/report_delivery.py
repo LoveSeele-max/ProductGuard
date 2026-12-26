@@ -1,12 +1,16 @@
 """Export source/native triplets for one frozen application path, retaining full PNGs."""
 import csv
 import json
+import sys
 from pathlib import Path
 from shutil import copyfile
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import run_delivery as d
+
+sys.path.insert(0, str(d.ROOT))
+from web.build import render_gallery
 
 TASKS = json.loads(d.TASKS.read_text())
 ROOT = d.REPORT
@@ -70,8 +74,8 @@ def main():
                 (r["item"],r["scene"],r["output_sha256"]) for r in old]:
             raise ValueError("These are not the reviewed outputs")
         data = dict(products=products, observations=checks, scenes=d.CFG["scenes"])
-        html = Path(__file__).with_name("delivery.html").read_text()
-        (ROOT/"index.html").write_text(html.replace("/*DATA*/",json.dumps(data,ensure_ascii=False)))
+        html = render_gallery(data)
+        (ROOT/"index.html").write_text(html,encoding="utf8")
     print(ROOT, len(rows), "verified outputs")
 
 

@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1524">
+<title>案例复盘 ｜ ProductGuard</title>
+@@theme@@
+</head>
+<body class="pg pg-study">
+@@nav@@
+<main class="pg-wrap" id="pg-main">
+  <div class="story-tools">
+    <div id="chapters" role="group" aria-label="五组案例"></div>
+    <button id="practice" type="button" aria-pressed="false">@@i:hide@@隐藏讲解练习</button>
+  </div>
+  <div class="stage-top">
+    <div class="stage-id">
+      <h1 id="headline" aria-live="polite"></h1>
+      <p id="observation"></p>
+    </div>
+    <div class="pager">
+      <button id="prev" class="round-key on-dark" aria-label="上个案例" title="上个案例，左方向键">@@i:prev@@</button>
+      <span id="slide-index"></span>
+      <button id="next" class="round-key on-dark" aria-label="下个案例" title="下个案例，右方向键">@@i:next@@</button>
+    </div>
+  </div>
+  <div class="cases"></div>
+  <div class="case-links">
+    <a id="code-ref" target="_blank" rel="noopener">@@i:code@@查看源码或实验记录@@i:external@@</a>
+    <a id="course-ref" href="@@root@@ProductGuard课程/00-课程目录.html">@@i:book@@阅读对应课程</a>
+  </div>
+</main>
+@@footer@@
+<script type="application/json" id="cases">@@cases@@</script>
+<script type="application/json" id="pictures">@@pictures@@</script>
+@@common@@
+<script>
+@@studyjs@@
+</script>
+</body></html>

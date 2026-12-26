@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成片图库 ｜ ProductGuard</title>
+@@theme@@
+</head>
+<body class="pg pg-gallery">
+@@nav@@
+<main class="pg-wrap" id="pg-main">
+  <div class="gallery-title">
+    <div><h1>成片图库</h1><p id="summary">16 件商品，每件两种场景。</p></div>
+    <div class="filters" role="group" aria-label="筛选目视检查结果" id="filters"></div>
+  </div>
+  <div class="ribbon">
+    <button class="round-key" id="previous" aria-label="上一件商品" title="上一件商品">@@i:prev@@</button>
+    <div id="list" role="group" aria-label="按商品浏览"></div>
+    <button class="round-key" id="next" aria-label="下一件商品" title="下一件商品">@@i:next@@</button>
+  </div>
+  <div class="current">
+    <h2 aria-live="polite" aria-atomic="true"><span id="product"></span><small id="serial"></small></h2>
+    <div class="view-options">
+      <div class="pg-dial" role="group" id="layout" aria-label="对照视图">
+        <button aria-pressed="true" aria-controls="triptych">@@i:pair@@<span class="desktop-label">三图并排</span><span class="hand-label">逐张</span></button>
+        <button aria-pressed="false" aria-controls="comparison">@@i:slide@@<span class="desktop-label">滑动对比</span><span class="hand-label">滑动</span></button>
+      </div>
+      <a class="round-key" id="paired" title="下载三图对照 PNG" aria-label="下载三图对照 PNG" download>@@i:download@@</a>
+    </div>
+  </div>
+  <div class="mobile-scenes" id="mobileScenes" role="group" aria-label="选择要看的图片">
+    <button aria-pressed="false">原图</button><button aria-pressed="true">木质厨房</button><button aria-pressed="false">深蓝展台</button>
+  </div>
+  <div class="triptych" id="triptych" data-album></div>
+  <div class="comparison" id="comparison" hidden>
+    <div id="g-split" class="pg-split">
+      <img src="105/source.png" alt="原图" draggable="false" loading="lazy"><img src="105/kitchen.png" alt="换景后" draggable="false" loading="lazy">
+      <span class="pg-photo-label">原图</span><span class="pg-photo-label right">深蓝展台</span>
+      <span class="pg-rail"><span class="pg-knob">@@i:swipe@@</span></span>
+      <input type="range" min="0" max="100" value="48" aria-label="原图显示比例">
+    </div>
+    <div class="compare-info">
+      <div class="scene-pick" role="group" aria-label="选择成片场景">
+        <button aria-pressed="true"><img src="105/kitchen.png" alt="" loading="lazy"><span>木质厨房</span></button>
+        <button aria-pressed="false"><img src="105/navy.png" alt="" loading="lazy"><span>深蓝展台</span></button>
+      </div>
+      <div id="g-notes"></div>
+      <div class="pg-percent">
+        <button data-for="g-split" data-compare-value="100">只看原图</button>
+        <button data-for="g-split" data-compare-value="50">对半</button>
+        <button data-for="g-split" data-compare-value="0">只看成片</button>
+      </div>
+      <div class="compare-actions">
+        <button class="text-link" id="inspect">@@i:expand@@放大查看</button><a class="text-link" id="download" download>@@i:download@@下载成片</a>
+      </div>
+    </div>
+  </div>
+  <div class="gallery-info">
+    <details id="prompts">
+      <summary>@@i:sliders@@实际指令与生成参数@@i:chevron@@</summary>
+      <div class="prompt-content"><div><h3>木质厨房</h3><p id="kitchen"></p></div><div><h3>深蓝展台</h3><p id="navy"></p></div>
+      <p id="spec"></p></div>
+    </details>
+    <details>
+      <summary>@@i:eye@@复核方式与适用范围@@i:chevron@@</summary>
+      <div class="prompt-content"><p>先冻结任务，再对 16 件留出商品分别运行木质厨房和深蓝展台两个场景。每个场景只生成一张，不重抽。使用原图和中文指令，未传入分割掩码，也未启用印字恢复或实验性的去噪干预。</p>
+      <p>允许合理平移和缩放。关键结构或文字损坏、物体残留、悬浮或明显接触错误均记为未通过。助手逐图目视复核，未做独立人工盲评。单一种子和有限样本不能推断其他商品的交付率。</p></div>
+    </details>
+    <a class="text-link table-link" href="results.csv" download>@@i:file@@耗时、显存和文件摘要（CSV）</a>
+  </div>
+</main>
+@@footer@@
+@@common@@
+<script>
+const data=@@gallery@@;
+@@galleryjs@@
+</script>
+</body></html>

@@ -10,7 +10,13 @@
 | [多尺度印字配准与局部融合](src/productguard/compositing/label.py) · 应用可选 | [两款商品、两种光照](docs/runs/qwen21-scenes.md)，4 次恢复均未修改融合掩码外的像素 |
 | [局部去噪修正](src/productguard/sampling/relight.py) → [中间预测配准](src/productguard/sampling/alignment.py) · 仅研究 | [六件跨商品验证](docs/runs/qwen21-transfer.md)和[重影消融](docs/runs/qwen21-alignment.md)未显示稳定收益，默认关闭 |
 
-## 当前交付 · v1
+## 新版展示与工作台
+
+[展示页与复现说明](web/README.md) · [工作台界面](app/studio.py) · [本地网页构建](web/build.py) · [浏览器检查](web/smoke.cjs)
+
+工作台支持原图、滑动对比和成片三种预览，保留原图选区、印字恢复与 PNG 下载。准备好本地展示材料后，[项目首页](http://127.0.0.1:7860/show/index.html) 可进入双场景图库、五组案例和 12 节源码课程。仓库不包含商品照片和生成素材。界面 v2 继续复用冻结的 v1 编辑函数，未增加实验或调整生成参数。
+
+## 冻结交付 · v1
 
 [冻结方案](docs/runs/qwen21-delivery-protocol.md) · [32 张留出成片的逐项结果](docs/runs/qwen21-delivery.md) · [面试复盘](docs/learning/delivery-interview.md) · [应用说明](docs/runs/gradio-v1.md)
 
@@ -56,7 +62,7 @@ python -m unittest discover -s tests -p "test_scenes.py" -v
 
 ## 运行单次编辑
 
-[Gradio 启动与使用说明](docs/runs/gradio-v1.md) · [应用入口](app/demo.py) · [编辑与印字保护](src/productguard/editor.py)
+[Gradio 启动与使用说明](docs/runs/gradio-v1.md) · [当前工作台](app/studio.py) · [原始事件处理](app/demo.py) · [编辑与印字保护](src/productguard/editor.py)
 
 ## 源码学习
 
