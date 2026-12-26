@@ -42,9 +42,11 @@ python web/build.py --project "$PG_MATERIALS" --gallery "$PG_GALLERY" \
 node web/previews.cjs ../productguard-workspace/presentations/v2
 node web/smoke.cjs ../productguard-workspace/presentations/v2
 node web/smoke.cjs http://127.0.0.1:7860/show/
+# 已准备 008 历史样例时，验证 CPU 恢复和连续选点
+node web/studio-smoke.cjs http://127.0.0.1:7860/
 python -m unittest discover -s tests -p 'test_web.py' -v
 ```
 
-浏览器检查覆盖本地与 HTTP 导航、视频、拖动、键盘、16 件商品与图像下载、练习、课程检索和代码锚点，不提交生成任务。原生交付报告仍可由 [report_delivery.py](../scripts/report_delivery.py) 输出独立图库，无需附带课程或讲义。旧版 `scripts/delivery.html` 用于查阅历史布局。
+浏览器检查覆盖本地与 HTTP 导航、视频、拖动、键盘、16 件商品与图像下载、练习、课程检索和代码锚点，不提交生成任务。工作台单独验证连续选点。第一个角的坐标由会话暂存，避免第二次点击过早到达时被忽略。切换形状、清除选框、重新上传或回放都会清空待配对的点。原生交付报告仍可由 [report_delivery.py](../scripts/report_delivery.py) 输出独立图库，无需附带课程或讲义。旧版 `scripts/delivery.html` 用于查阅历史布局。
 
 拉丁字体由本地的 Bricolage Grotesque 和 Public Sans 提供，许可见 [OFL.txt](OFL.txt)。中文优先使用系统安装的 Noto Sans SC、苹方或微软雅黑。

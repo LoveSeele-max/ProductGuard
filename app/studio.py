@@ -9,6 +9,24 @@ from demo import (
 )
 
 
+def choose_corner(data, previous, shape, evt: gr.SelectData):
+    """Serialize clicks on the server even when the second precedes the first repaint."""
+    value, marked = point(data, previous or "", shape, evt)
+    return value, marked, value if value.count(",") == 1 else ""
+
+
+def fresh_photo(path):
+    return (*upload(path), "")
+
+
+def replay():
+    return (*load_example(), "")
+
+
+def clear_region(data):
+    return (*reset(data), "")
+
+
 def build():
     from presentation import bar, view_buttons
 
@@ -17,6 +35,7 @@ def build():
 
     with gr.Blocks(title="换景工作台 ｜ ProductGuard", delete_cache=(3600,86400)) as demo:
         state = gr.State(time_to_live=3600)
+        pending_corner = gr.State(value="", time_to_live=3600)
         markup(bar(), "studio-header")
         with gr.Row(elem_id="pg-main"):
             with gr.Column(scale=4, min_width=320, elem_id="controls"):
@@ -74,13 +93,17 @@ def build():
         edits = [compare, save, status, zoom]
         event = dict(api_visibility="private", show_progress="hidden", concurrency_id="editor", concurrency_limit=1)
         if PREVIEW:
-            demo.load(load_example, outputs=example_outputs, **event)
-            sample.click(load_example, outputs=example_outputs, **event)
-        add.upload(upload, add, outputs+[target, remove], **event)
-        image.select(point, [state,coords,shape], [coords,image], **event)
+            demo.load(replay, outputs=example_outputs+[pending_corner], **event)
+            sample.click(replay, outputs=example_outputs+[pending_corner], **event)
+        add.upload(fresh_photo, add, outputs+[target, remove, pending_corner], **event)
+        # A second click must see the previous corner, not the textbox snapshot
+        # at the time the browser queued it. Keep manual edits in sync as well.
+        image.select(choose_corner, [state,pending_corner,shape], [coords,image,pending_corner],
+                     trigger_mode="multiple", **event)
+        coords.input(lambda value: value, coords, pending_corner, trigger_mode="always_last", **event)
         preset.input(lambda name: SCENES[name], preset, scene, **event)
-        shape.input(reset, state, [coords,image], **event)
-        clear.click(reset, state, [coords,image], **event)
+        shape.input(clear_region, state, [coords,image,pending_corner], **event)
+        clear.click(clear_region, state, [coords,image,pending_corner], **event)
         fix.click(apply_label, [state,coords,shape], edits, **event)
         back.click(original, state, edits, **event)
         start.click(generate, [state,target,remove,scene,permit], [state]+edits,
