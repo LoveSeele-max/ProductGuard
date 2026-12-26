@@ -12,7 +12,7 @@
 
 ## 新版展示与工作台
 
-[展示页与复现说明](web/README.md) · [工作台界面](app/studio.py) · [本地网页构建](web/build.py) · [浏览器检查](web/smoke.cjs)
+[展示页与复现说明](web/README.md) · [录屏与口播时间轴](docs/runs/productguard-media-v2.md) · [工作台界面](app/studio.py) · [本地网页构建](web/build.py) · [浏览器检查](web/smoke.cjs)
 
 工作台支持原图、滑动对比和成片三种预览，保留原图选区、印字恢复与 PNG 下载。准备好本地展示材料后，[项目首页](http://127.0.0.1:7860/show/index.html) 可进入双场景图库、五组案例和 12 节源码课程。仓库不包含商品照片和生成素材。界面 v2 继续复用冻结的 v1 编辑函数，未增加实验或调整生成参数。
 

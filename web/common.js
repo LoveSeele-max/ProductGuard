@@ -121,7 +121,7 @@
     const video=document.createElement('video');video.controls=true;video.playsInline=true;video.setAttribute('aria-label','ProductGuard 90 秒字幕演示');
     video.src=src;video.preload='metadata';
     video.addEventListener('error',()=>caption.textContent='找不到演示视频，请检查交付目录。');
-    stage.replaceChildren(video);open('90 秒演示　·　原版录屏，等待段已加速',el);
+    stage.replaceChildren(video);open(el?.dataset.movieTitle||'90 秒演示　·　原版录屏，等待段已加速',el);
     video.play().catch(()=>{});
   }
   dlg.addEventListener('close',()=>{

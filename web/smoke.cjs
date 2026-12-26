@@ -80,6 +80,10 @@ async function test(browser) {
   await act('a[data-movie]');
   await tab.waitForFunction(()=>document.querySelector('dialog video')?.readyState>=2);
   assert.equal(await $('video').evaluate(v=>v.duration),90);
+  const cut=await $('a[data-movie]').getAttribute('href');
+  const current=cut.startsWith('展示素材-v2/');
+  assert.ok((await $('#pg-vname').innerText()).includes(current?'现场印字恢复':'原版录屏'));
+  assert.ok(await $('video').evaluate((v,path)=>decodeURI(v.currentSrc).endsWith('/'+path),cut));
   await key('Escape');
   await act('[data-light=navy]');await media();
   assert.ok(await $('.contact img').evaluateAll(list=>list.every(im=>im.src.includes('navy'))));

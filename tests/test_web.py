@@ -53,3 +53,26 @@ class PresentationTests(unittest.TestCase):
             for dest in [root, root/"a", root/"a"/"demo", root/"b"]:
                 with self.subTest(dest=dest), self.assertRaises(ValueError):
                     build.build(root/"a", root/"b", dest)
+
+    def test_optional_recording_is_scoped_to_the_home_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            project, gallery, out = root/"local", root/"gallery", root/"site"
+            build.put(gallery/"index.html", build.render_gallery(self.data))
+            movie = project/build.RECORDING
+            for data in [None, b"", b"local recording"]:
+                with self.subTest(data=data):
+                    if data is not None:
+                        movie.parent.mkdir(parents=True, exist_ok=True)
+                        movie.write_bytes(data)
+                        (movie.parent/"private.mp4").write_bytes(b"raw")
+                    build.build(project, gallery, out, only=["home"])
+                    body = build.read(out/"index.html")
+                    if data:
+                        self.assertIn(build.RECORDING.as_posix(), body)
+                        self.assertIn('data-movie-title="90 秒演示　·　历史换景回放与现场印字恢复"', body)
+                        self.assertEqual((out/build.RECORDING).read_bytes(), data)
+                        self.assertEqual(list(out.rglob("*.mp4")), [out/build.RECORDING])
+                    else:
+                        self.assertIn(f'href="{build.EXAMPLES}/{build.MOVIE}"', body)
+                        self.assertFalse((out/build.RECORDING).exists())

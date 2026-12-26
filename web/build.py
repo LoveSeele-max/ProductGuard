@@ -13,6 +13,8 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 COURSE, EXAMPLES, GALLERY = "ProductGuard课程", "交付演示-v1", "成片图库"
+MOVIE = "ProductGuard-90秒演示.mp4"
+RECORDING = Path("展示素材-v2") / "03-录屏和母版" / MOVIE
 ICON = json.loads((HERE / "icons.json").read_text(encoding="utf8"))
 LICENSE = (HERE / "OFL.txt").read_text(encoding="utf8")
 MARKER = "productguard-ui-v2"
@@ -86,18 +88,22 @@ def delivery_data(folder):
     return data
 
 
-def home(data):
+def home(data, *, recorded=False):
     photos=[]
     for item in ['105','083','023','109']:
         name=next(t['name'] for t in data['products'] if t['item']==item)
         photos.append(f'<a href="{GALLERY}/index.html#{item}" data-id="{item}" data-name="{esc(name)}">'
                      f'<div><img src="{GALLERY}/{item}/kitchen.png" alt="{esc(name)}，木质厨房" width="1024" height="1024" loading="lazy"></div>'
                      f'<strong>{esc(name)}{icon("external")}</strong></a>')
-    return render("home", "./", prints="".join(photos))
+    movie = RECORDING if recorded else Path(EXAMPLES) / MOVIE
+    title = ("90 秒演示　·　历史换景回放与现场印字恢复" if recorded
+             else "90 秒演示　·　原版录屏，等待段已加速")
+    return render("home", "./", prints="".join(photos),
+                  movie=movie.as_posix(), movie_title=title)
 
 
 def copy_media(demo, archive, out):
-    for name in ["115.png","demo115-preview.png","115-原生换景.png","ProductGuard-90秒演示.mp4"]:
+    for name in ["115.png","demo115-preview.png","115-原生换景.png",MOVIE]:
         (out/EXAMPLES).mkdir(exist_ok=True)
         copy2(demo/name,out/EXAMPLES/name)
     import csv
@@ -259,11 +265,18 @@ def build(project, archive, out, only=None, *, served=False):
     put(stamp, MARKER+"\n")
     demo=project/EXAMPLES
     data=delivery_data(archive)
+    # Only the subtitled cut belongs in the presentation. The raw takes,
+    # voiceover materials and concept art stay outside the served directory.
+    recording = project / RECORDING
+    include = recording.is_file() and recording.stat().st_size > 0
+    if include and (not only or 'media' in only or 'home' in only):
+        (out / RECORDING).parent.mkdir(parents=True, exist_ok=True)
+        copy2(recording, out / RECORDING)
     if not only or 'media' in only:
         copy_media(demo,archive,out)
         copytree(project/COURSE,out/COURSE,dirs_exist_ok=True)
     if not only or 'home' in only:
-        put(out/'index.html', home(data))
+        put(out/'index.html', home(data, recorded=include))
     if not only or 'gallery' in only:
         put(out/GALLERY/'index.html',render_gallery(data,'../'))
     if not only or 'study' in only:
